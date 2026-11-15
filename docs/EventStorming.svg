@@ -1,0 +1,380 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="2860" viewBox="0 0 3200 2860" role="img" aria-labelledby="title desc">
+<title id="title">EventStorming: подача и отбор докладов</title>
+<desc id="desc">Общая картина платформы, восемь этапов выбранного процесса с участниками, командами, агрегатами, событиями, политиками и представлениями; исключения, границы и открытые вопросы. Подробная текстовая версия — EventStorming.md.</desc>
+<rect x="0" y="0" width="3200" height="2860" rx="0" fill="#f7f8fa"/>
+<text x="48" y="73.95" font-family="Segoe UI, Arial, sans-serif" font-size="47" font-weight="700" fill="#243247">ПОДАЧА И ОТБОР ДОКЛАДОВ</text>
+<text x="48" y="120.10" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="400" fill="#243247">EventStorming по PRD · R12–R16 · 15 ноября 2026 · исходная модель для обсуждения</text>
+<rect x="2455" y="40" width="697" height="70" rx="12" fill="#fff0b4" stroke="#d4bb62" stroke-width="1.5"/>
+<text x="2475" y="81.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#243247">Объём и допущения ещё не согласованы</text>
+<text x="48" y="185.10" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#243247">01   ОБЩАЯ КАРТИНА ПЛАТФОРМЫ</text>
+<rect x="48" y="215" width="425" height="116" rx="12" fill="#edf0f3" stroke="#a4aeb9" stroke-width="1.5"/>
+<text x="66" y="244.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОНФЕРЕНЦИИ</text>
+<text x="66" y="278.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Выпуск опубликован</text>
+<text x="66" y="308.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Сроки, форматы, роли заданы</text>
+<rect x="640" y="215" width="620" height="116" rx="12" fill="#edf0f3" stroke="#a4aeb9" stroke-width="1.5"/>
+<text x="658" y="244.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">БИЛЕТЫ И ЗАКАЗЫ</text>
+<text x="658" y="278.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Заказ оплачен → билеты выданы</text>
+<text x="658" y="308.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Места назначены участникам</text>
+<rect x="1550" y="215" width="620" height="116" rx="12" fill="#edf0f3" stroke="#a4aeb9" stroke-width="1.5"/>
+<text x="1568" y="244.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ДОСТУП К УЧАСТИЮ</text>
+<text x="1568" y="278.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Разрешён проход / просмотр</text>
+<text x="1568" y="308.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Проверены билет и конференция</text>
+<rect x="2500" y="215" width="652" height="116" rx="12" fill="#edf0f3" stroke="#a4aeb9" stroke-width="1.5"/>
+<text x="2518" y="244.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">МАТЕРИАЛЫ</text>
+<text x="2518" y="278.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Записи и материалы доступны</text>
+<text x="2518" y="308.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Права и разрешения проверены</text>
+<path d="M473 270 L623 270" stroke="#85909f" stroke-width="3" fill="none"/>
+<rect x="615" y="265" width="8" height="10" rx="0" fill="#85909f"/>
+<path d="M1260 270 L1533 270" stroke="#85909f" stroke-width="3" fill="none"/>
+<rect x="1525" y="265" width="8" height="10" rx="0" fill="#85909f"/>
+<path d="M2170 270 L2483 270" stroke="#85909f" stroke-width="3" fill="none"/>
+<rect x="2475" y="265" width="8" height="10" rx="0" fill="#85909f"/>
+<rect x="640" y="375" width="620" height="146" rx="12" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="658" y="404.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ВЫБРАННЫЙ ПРОЦЕСС</text>
+<text x="658" y="438.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Заявка подана → рецензии</text>
+<text x="658" y="468.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">ПК принял доклад</text>
+<text x="658" y="498.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Спикер подтвердил участие</text>
+<rect x="1550" y="375" width="620" height="146" rx="12" fill="#edf0f3" stroke="#a4aeb9" stroke-width="1.5"/>
+<text x="1568" y="404.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПОДГОТОВКА И ПРОГРАММА</text>
+<text x="1568" y="438.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Принятие → работа с куратором</text>
+<text x="1568" y="468.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Подтверждение → кандидатура</text>
+<text x="1568" y="498.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Публикация — действие организатора</text>
+<rect x="2500" y="375" width="652" height="146" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="2518" y="404.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ОТКАЗ И ЗАМЕНА</text>
+<text x="2518" y="438.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Спикер отказался → место для замены</text>
+<text x="2518" y="468.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Черновик замены не публичен</text>
+<text x="2518" y="498.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Обновление программы — по R23</text>
+<path d="M260 331 L260 445" stroke="#85909f" stroke-width="3" fill="none"/>
+<rect x="255" y="440" width="10" height="10" rx="0" fill="#85909f"/>
+<path d="M260 445 L623 445" stroke="#85909f" stroke-width="3" fill="none"/>
+<rect x="615" y="440" width="8" height="10" rx="0" fill="#85909f"/>
+<path d="M1260 445 L1533 445" stroke="#85909f" stroke-width="3" fill="none"/>
+<rect x="1525" y="440" width="8" height="10" rx="0" fill="#85909f"/>
+<path d="M2170 445 L2483 445" stroke="#85909f" stroke-width="3" fill="none"/>
+<rect x="2475" y="440" width="8" height="10" rx="0" fill="#85909f"/>
+<text x="2210" y="426.15" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="400" fill="#243247">если спикер отказался</text>
+<text x="48" y="573.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Сквозные связи: общий аккаунт и права · кабинет · уведомления и почта · поддержка и история изменений</text>
+<rect x="48" y="606" width="25" height="25" rx="4" fill="#fff6d5" stroke="#d5b65d" stroke-width="1.5"/>
+<text x="85" y="621.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Участник</text>
+<rect x="436" y="606" width="25" height="25" rx="4" fill="#ddebff" stroke="#779ed0" stroke-width="1.5"/>
+<text x="473" y="621.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Команда</text>
+<rect x="824" y="606" width="25" height="25" rx="4" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="861" y="621.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Событие</text>
+<rect x="1212" y="606" width="25" height="25" rx="4" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="1249" y="621.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Политика</text>
+<rect x="1600" y="606" width="25" height="25" rx="4" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="1637" y="621.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Агрегат</text>
+<rect x="1988" y="606" width="25" height="25" rx="4" fill="#dceede" stroke="#80a88a" stroke-width="1.5"/>
+<text x="2025" y="621.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Представление</text>
+<rect x="2376" y="606" width="25" height="25" rx="4" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="2413" y="621.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Вопрос</text>
+<rect x="2764" y="606" width="25" height="25" rx="4" fill="#edf0f3" stroke="#a4aeb9" stroke-width="1.5"/>
+<text x="2801" y="621.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Соседний контекст</text>
+<text x="48" y="696.10" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#243247">02   ПРОЦЕСС СЛЕВА НАПРАВО: УЧАСТНИК → КОМАНДА → ПРАВИЛА → СОБЫТИЕ → СЛЕДУЮЩЕЕ ДЕЙСТВИЕ</text>
+<rect x="48" y="727" width="374" height="58" rx="12" fill="#26364b"/>
+<text x="64" y="762.25" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff">1. Черновик</text>
+<rect x="48" y="801" width="374" height="112" rx="12" fill="#fff6d5" stroke="#d5b65d" stroke-width="1.5"/>
+<text x="66" y="830.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">УЧАСТНИК</text>
+<text x="66" y="863.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Спикер</text>
+<rect x="48" y="929" width="374" height="166" rx="12" fill="#ddebff" stroke="#779ed0" stroke-width="1.5"/>
+<text x="66" y="958.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОМАНДЫ</text>
+<text x="66" y="991.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C01 Создать черновик</text>
+<text x="66" y="1021.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C02 Сохранить версию</text>
+<text x="66" y="1051.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Подача — отдельная команда</text>
+<rect x="48" y="1111" width="374" height="116" rx="12" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="66" y="1140.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ГРАНИЦА ПРАВИЛ</text>
+<text x="66" y="1173.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">A1 Заявка на доклад</text>
+<text x="66" y="1203.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Владелец, выпуск, версии</text>
+<rect x="48" y="1243" width="374" height="166" rx="12" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="66" y="1272.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СОБЫТИЯ — УЖЕ ПРОИЗОШЛО</text>
+<text x="66" y="1305.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E01 Черновик создан</text>
+<text x="66" y="1335.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E02 Версия сохранена</text>
+<rect x="48" y="1425" width="374" height="196" rx="12" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="66" y="1454.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПРАВИЛА И РЕАКЦИИ</text>
+<text x="66" y="1487.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Неполный черновик допустим</text>
+<text x="66" y="1517.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Материалы для ПК отделены</text>
+<text x="66" y="1547.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">от публичного описания</text>
+<text x="66" y="1577.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Старые версии сохраняются</text>
+<rect x="48" y="1637" width="374" height="116" rx="12" fill="#dceede" stroke="#80a88a" stroke-width="1.5"/>
+<text x="66" y="1666.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ЧТО ВИДИТ ПОЛЬЗОВАТЕЛЬ</text>
+<text x="66" y="1699.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V01 Мои заявки</text>
+<text x="66" y="1729.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Черновик, версия, история</text>
+<rect x="48" y="1769" width="374" height="116" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="66" y="1798.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ВОПРОС / ДОПУЩЕНИЕ</text>
+<text x="66" y="1831.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q01 Кто управляет</text>
+<text x="66" y="1861.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">заявкой с соавторами?</text>
+<rect x="438" y="727" width="374" height="58" rx="12" fill="#26364b"/>
+<text x="454" y="762.25" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff">2. Подача</text>
+<rect x="438" y="801" width="374" height="112" rx="12" fill="#fff6d5" stroke="#d5b65d" stroke-width="1.5"/>
+<text x="456" y="830.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">УЧАСТНИК</text>
+<text x="456" y="863.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Спикер</text>
+<rect x="438" y="929" width="374" height="166" rx="12" fill="#ddebff" stroke="#779ed0" stroke-width="1.5"/>
+<text x="456" y="958.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОМАНДЫ</text>
+<text x="456" y="991.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C03 Подать заявку</text>
+<text x="456" y="1021.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Проверить обязательные поля</text>
+<text x="456" y="1051.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">и открытый приём</text>
+<rect x="438" y="1111" width="374" height="116" rx="12" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="456" y="1140.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ГРАНИЦА ПРАВИЛ</text>
+<text x="456" y="1173.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">A1 Заявка на доклад</text>
+<text x="456" y="1203.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Переход в рассмотрение</text>
+<rect x="438" y="1243" width="374" height="166" rx="12" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="456" y="1272.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СОБЫТИЯ — УЖЕ ПРОИЗОШЛО</text>
+<text x="456" y="1305.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E03 Заявка подана</text>
+<text x="456" y="1335.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Draft → Submitted</text>
+<rect x="438" y="1425" width="374" height="196" rx="12" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="456" y="1454.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПРАВИЛА И РЕАКЦИИ</text>
+<text x="456" y="1487.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">P01 Заявка → очередь ПК</text>
+<text x="456" y="1517.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Подтверждение в кабинете</text>
+<text x="456" y="1547.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Письмо — отдельная доставка</text>
+<text x="456" y="1577.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Повтор не создаёт дубль (D06)</text>
+<rect x="438" y="1637" width="374" height="116" rx="12" fill="#dceede" stroke="#80a88a" stroke-width="1.5"/>
+<text x="456" y="1666.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ЧТО ВИДИТ ПОЛЬЗОВАТЕЛЬ</text>
+<text x="456" y="1699.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V01 Подтверждение подачи</text>
+<text x="456" y="1729.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V02 Очередь ПК</text>
+<rect x="438" y="1769" width="374" height="116" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="456" y="1798.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ВОПРОС / ДОПУЩЕНИЕ</text>
+<text x="456" y="1831.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q07 Кто задаёт дедлайн?</text>
+<text x="456" y="1861.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">D02 В точный срок — закрыто</text>
+<rect x="828" y="727" width="374" height="58" rx="12" fill="#26364b"/>
+<text x="844" y="762.25" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff">3. Версии и правки</text>
+<rect x="828" y="801" width="374" height="112" rx="12" fill="#fff6d5" stroke="#d5b65d" stroke-width="1.5"/>
+<text x="846" y="830.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">УЧАСТНИК</text>
+<text x="846" y="863.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Спикер → уполномоченный ПК</text>
+<rect x="828" y="929" width="374" height="166" rx="12" fill="#ddebff" stroke="#779ed0" stroke-width="1.5"/>
+<text x="846" y="958.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОМАНДЫ</text>
+<text x="846" y="991.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C04 Правка до дедлайна</text>
+<text x="846" y="1021.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C05 Предложить после срока</text>
+<text x="846" y="1051.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C06 Решить по правкам</text>
+<rect x="828" y="1111" width="374" height="116" rx="12" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="846" y="1140.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ГРАНИЦА ПРАВИЛ</text>
+<text x="846" y="1173.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">A1 Заявка на доклад</text>
+<text x="846" y="1203.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Действующая / новая версия</text>
+<rect x="828" y="1243" width="374" height="166" rx="12" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="846" y="1272.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СОБЫТИЯ — УЖЕ ПРОИЗОШЛО</text>
+<text x="846" y="1305.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E04 Заявка обновлена</text>
+<text x="846" y="1335.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E05 Правки предложены</text>
+<text x="846" y="1365.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E06 Одобрены / отклонены</text>
+<rect x="828" y="1425" width="374" height="196" rx="12" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="846" y="1454.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПРАВИЛА И РЕАКЦИИ</text>
+<text x="846" y="1487.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">P04 Показать новую версию</text>
+<text x="846" y="1517.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Рецензии связаны с версией</text>
+<text x="846" y="1547.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Поздние правки ждут ПК</text>
+<text x="846" y="1577.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Актуализация оценок — D04</text>
+<rect x="828" y="1637" width="374" height="116" rx="12" fill="#dceede" stroke="#80a88a" stroke-width="1.5"/>
+<text x="846" y="1666.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ЧТО ВИДИТ ПОЛЬЗОВАТЕЛЬ</text>
+<text x="846" y="1699.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V03 История версий</text>
+<text x="846" y="1729.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Сравнение, решение по правкам</text>
+<rect x="828" y="1769" width="374" height="116" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="846" y="1798.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ВОПРОС / ДОПУЩЕНИЕ</text>
+<text x="846" y="1831.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q04 Правки после решения?</text>
+<text x="846" y="1861.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q07 Перенос дедлайна?</text>
+<rect x="1218" y="727" width="374" height="58" rx="12" fill="#26364b"/>
+<text x="1234" y="762.25" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff">4. Назначение</text>
+<rect x="1218" y="801" width="374" height="112" rx="12" fill="#fff6d5" stroke="#d5b65d" stroke-width="1.5"/>
+<text x="1236" y="830.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">УЧАСТНИК</text>
+<text x="1236" y="863.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Координатор ПК / рецензент</text>
+<rect x="1218" y="929" width="374" height="166" rx="12" fill="#ddebff" stroke="#779ed0" stroke-width="1.5"/>
+<text x="1236" y="958.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОМАНДЫ</text>
+<text x="1236" y="991.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C07 Назначить рецензента</text>
+<text x="1236" y="1021.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C08 Отметить конфликт</text>
+<text x="1236" y="1051.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">и отвести рецензента</text>
+<rect x="1218" y="1111" width="374" height="116" rx="12" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="1236" y="1140.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ГРАНИЦА ПРАВИЛ</text>
+<text x="1236" y="1173.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">A2 Рецензия + правила A1</text>
+<text x="1236" y="1203.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Назначение, авторство, права</text>
+<rect x="1218" y="1243" width="374" height="166" rx="12" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="1236" y="1272.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СОБЫТИЯ — УЖЕ ПРОИЗОШЛО</text>
+<text x="1236" y="1305.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E07 Рецензент назначен</text>
+<text x="1236" y="1335.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E08 Конфликт / отвод</text>
+<rect x="1218" y="1425" width="374" height="196" rx="12" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="1236" y="1454.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПРАВИЛА И РЕАКЦИИ</text>
+<text x="1236" y="1487.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">P02 Заявка → список рецензента</text>
+<text x="1236" y="1517.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">P03 Отвод → переназначение</text>
+<text x="1236" y="1547.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Автор не рецензирует себя</text>
+<text x="1236" y="1577.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Конфликт блокирует оценку</text>
+<rect x="1218" y="1637" width="374" height="116" rx="12" fill="#dceede" stroke="#80a88a" stroke-width="1.5"/>
+<text x="1236" y="1666.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ЧТО ВИДИТ ПОЛЬЗОВАТЕЛЬ</text>
+<text x="1236" y="1699.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V02 Назначения и конфликты</text>
+<text x="1236" y="1729.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V03 Карточка рассмотрения</text>
+<rect x="1218" y="1769" width="374" height="116" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="1236" y="1798.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ВОПРОС / ДОПУЩЕНИЕ</text>
+<text x="1236" y="1831.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q03 Поздний конфликт?</text>
+<text x="1236" y="1861.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">D05 Исключить оценку</text>
+<rect x="1608" y="727" width="374" height="58" rx="12" fill="#26364b"/>
+<text x="1624" y="762.25" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff">5. Рассмотрение</text>
+<rect x="1608" y="801" width="374" height="112" rx="12" fill="#fff6d5" stroke="#d5b65d" stroke-width="1.5"/>
+<text x="1626" y="830.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">УЧАСТНИК</text>
+<text x="1626" y="863.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Рецензент · ПК · спикер</text>
+<rect x="1608" y="929" width="374" height="166" rx="12" fill="#ddebff" stroke="#779ed0" stroke-width="1.5"/>
+<text x="1626" y="958.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОМАНДЫ</text>
+<text x="1626" y="991.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C09 Сохранить рецензию</text>
+<text x="1626" y="1021.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C10 Внутренний комментарий</text>
+<text x="1626" y="1051.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C11 Вопрос / ответ спикеру</text>
+<rect x="1608" y="1111" width="374" height="116" rx="12" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="1626" y="1140.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ГРАНИЦА ПРАВИЛ</text>
+<text x="1626" y="1173.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">A2 Рецензия / обсуждение</text>
+<text x="1626" y="1203.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Версия и аудитория сообщения</text>
+<rect x="1608" y="1243" width="374" height="166" rx="12" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="1626" y="1272.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СОБЫТИЯ — УЖЕ ПРОИЗОШЛО</text>
+<text x="1626" y="1305.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E09 Рецензия сохранена</text>
+<text x="1626" y="1335.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E10 Комментарий добавлен</text>
+<text x="1626" y="1365.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E11 Вопрос / ответ сохранён</text>
+<rect x="1608" y="1425" width="374" height="196" rx="12" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="1626" y="1454.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПРАВИЛА И РЕАКЦИИ</text>
+<text x="1626" y="1487.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Обязательны обоснование</text>
+<text x="1626" y="1517.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">и критерии конференции</text>
+<text x="1626" y="1547.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Внутренний канал скрыт</text>
+<text x="1626" y="1577.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Спикеру — только его канал</text>
+<rect x="1608" y="1637" width="374" height="116" rx="12" fill="#dceede" stroke="#80a88a" stroke-width="1.5"/>
+<text x="1626" y="1666.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ЧТО ВИДИТ ПОЛЬЗОВАТЕЛЬ</text>
+<text x="1626" y="1699.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V03 Рецензии: только ПК</text>
+<text x="1626" y="1729.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V01 Вопросы и ответы спикеру</text>
+<rect x="1608" y="1769" width="374" height="116" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="1626" y="1798.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ВОПРОС / ДОПУЩЕНИЕ</text>
+<text x="1626" y="1831.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q02 Сколько рецензий?</text>
+<text x="1626" y="1861.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q03 Автор-член ПК: доступ?</text>
+<rect x="1998" y="727" width="374" height="58" rx="12" fill="#26364b"/>
+<text x="2014" y="762.25" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff">6. Решение ПК</text>
+<rect x="1998" y="801" width="374" height="112" rx="12" fill="#fff6d5" stroke="#d5b65d" stroke-width="1.5"/>
+<text x="2016" y="830.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">УЧАСТНИК</text>
+<text x="2016" y="863.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Уполномоченный член ПК</text>
+<rect x="1998" y="929" width="374" height="166" rx="12" fill="#ddebff" stroke="#779ed0" stroke-width="1.5"/>
+<text x="2016" y="958.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОМАНДЫ</text>
+<text x="2016" y="991.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C12 Принять доклад</text>
+<text x="2016" y="1021.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C13 Отклонить доклад</text>
+<text x="2016" y="1051.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Решение отдельно от оценки</text>
+<rect x="1998" y="1111" width="374" height="116" rx="12" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="2016" y="1140.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ГРАНИЦА ПРАВИЛ</text>
+<text x="2016" y="1173.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">A1 Заявка на доклад</text>
+<text x="2016" y="1203.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Решение, версия, автор</text>
+<rect x="1998" y="1243" width="374" height="166" rx="12" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="2016" y="1272.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СОБЫТИЯ — УЖЕ ПРОИЗОШЛО</text>
+<text x="2016" y="1305.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E12 Доклад принят</text>
+<text x="2016" y="1335.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">ИЛИ E13 Доклад отклонён</text>
+<text x="2016" y="1365.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Submitted → Accepted/Rejected</text>
+<rect x="1998" y="1425" width="374" height="196" rx="12" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="2016" y="1454.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПРАВИЛА И РЕАКЦИИ</text>
+<text x="2016" y="1487.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">P05 Решение видно в кабинете</text>
+<text x="2016" y="1517.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">P06 Принятие → ждать ответа</text>
+<text x="2016" y="1547.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Подготовка получает доклад</text>
+<text x="2016" y="1577.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Внутренние оценки скрыты</text>
+<rect x="1998" y="1637" width="374" height="116" rx="12" fill="#dceede" stroke="#80a88a" stroke-width="1.5"/>
+<text x="2016" y="1666.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ЧТО ВИДИТ ПОЛЬЗОВАТЕЛЬ</text>
+<text x="2016" y="1699.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V01 Решение и обратная связь</text>
+<text x="2016" y="1729.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V04 Принятые доклады</text>
+<rect x="1998" y="1769" width="374" height="116" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="2016" y="1798.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ВОПРОС / ДОПУЩЕНИЕ</text>
+<text x="2016" y="1831.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q02 Кто вправе решать?</text>
+<text x="2016" y="1861.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q04 Пересмотр решения?</text>
+<rect x="2388" y="727" width="374" height="58" rx="12" fill="#26364b"/>
+<text x="2404" y="762.25" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff">7. Ответ спикера</text>
+<rect x="2388" y="801" width="374" height="112" rx="12" fill="#fff6d5" stroke="#d5b65d" stroke-width="1.5"/>
+<text x="2406" y="830.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">УЧАСТНИК</text>
+<text x="2406" y="863.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Спикер</text>
+<rect x="2388" y="929" width="374" height="166" rx="12" fill="#ddebff" stroke="#779ed0" stroke-width="1.5"/>
+<text x="2406" y="958.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОМАНДЫ</text>
+<text x="2406" y="991.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C15 Подтвердить участие</text>
+<text x="2406" y="1021.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">ИЛИ C16 Отказаться</text>
+<text x="2406" y="1051.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Молчание ≠ подтверждение</text>
+<rect x="2388" y="1111" width="374" height="116" rx="12" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="2406" y="1140.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ГРАНИЦА ПРАВИЛ</text>
+<text x="2406" y="1173.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">A1 Заявка на доклад</text>
+<text x="2406" y="1203.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Только после принятия ПК</text>
+<rect x="2388" y="1243" width="374" height="166" rx="12" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="2406" y="1272.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СОБЫТИЯ — УЖЕ ПРОИЗОШЛО</text>
+<text x="2406" y="1305.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E15 Участие подтверждено</text>
+<text x="2406" y="1335.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">ИЛИ E16 Спикер отказался</text>
+<text x="2406" y="1365.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Accepted → Confirmed/Declined</text>
+<rect x="2388" y="1425" width="374" height="196" rx="12" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="2406" y="1454.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПРАВИЛА И РЕАКЦИИ</text>
+<text x="2406" y="1487.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">P07 Передать подтверждение</text>
+<text x="2406" y="1517.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Публикация отдельно</text>
+<text x="2406" y="1547.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Без ответа — ожидание</text>
+<text x="2406" y="1577.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Автоотказ по сроку не задан</text>
+<rect x="2388" y="1637" width="374" height="116" rx="12" fill="#dceede" stroke="#80a88a" stroke-width="1.5"/>
+<text x="2406" y="1666.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ЧТО ВИДИТ ПОЛЬЗОВАТЕЛЬ</text>
+<text x="2406" y="1699.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V04 Статус участия</text>
+<text x="2406" y="1729.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V01 История ответа</text>
+<rect x="2388" y="1769" width="374" height="116" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="2406" y="1798.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ВОПРОС / ДОПУЩЕНИЕ</text>
+<text x="2406" y="1831.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q05 Срок подтверждения?</text>
+<text x="2406" y="1861.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q01 Все соавторы отвечают?</text>
+<rect x="2778" y="727" width="374" height="58" rx="12" fill="#26364b"/>
+<text x="2794" y="762.25" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#ffffff">8. Передача / отмена</text>
+<rect x="2778" y="801" width="374" height="112" rx="12" fill="#fff6d5" stroke="#d5b65d" stroke-width="1.5"/>
+<text x="2796" y="830.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">УЧАСТНИК</text>
+<text x="2796" y="863.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Спикер → программа</text>
+<text x="2796" y="893.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">и подготовка</text>
+<rect x="2778" y="929" width="374" height="166" rx="12" fill="#ddebff" stroke="#779ed0" stroke-width="1.5"/>
+<text x="2796" y="958.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОМАНДЫ</text>
+<text x="2796" y="991.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C14 Отозвать заявку</text>
+<text x="2796" y="1021.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">C16 Поздно отказаться</text>
+<text x="2796" y="1051.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Отмена ≠ замена ≠ публикация</text>
+<rect x="2778" y="1111" width="374" height="116" rx="12" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="2796" y="1140.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ГРАНИЦА ПРАВИЛ</text>
+<text x="2796" y="1173.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">A1 Заявка; рядом — программа</text>
+<text x="2796" y="1203.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Слоты принадлежат программе</text>
+<rect x="2778" y="1243" width="374" height="166" rx="12" fill="#ffdab1" stroke="#d8914f" stroke-width="1.5"/>
+<text x="2796" y="1272.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СОБЫТИЯ — УЖЕ ПРОИЗОШЛО</text>
+<text x="2796" y="1305.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E14 Заявка отозвана</text>
+<text x="2796" y="1335.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">E16 Спикер отказался</text>
+<text x="2796" y="1365.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Confirmed → Declined</text>
+<rect x="2778" y="1425" width="374" height="196" rx="12" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="2796" y="1454.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПРАВИЛА И РЕАКЦИИ</text>
+<text x="2796" y="1487.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">P08 Отзыв → закрыть отбор</text>
+<text x="2796" y="1517.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">P09 Отказ → освободить место</text>
+<text x="2796" y="1547.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Замена — черновик программы</text>
+<text x="2796" y="1577.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Повторы и порядок — D07</text>
+<rect x="2778" y="1637" width="374" height="116" rx="12" fill="#dceede" stroke="#80a88a" stroke-width="1.5"/>
+<text x="2796" y="1666.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ЧТО ВИДИТ ПОЛЬЗОВАТЕЛЬ</text>
+<text x="2796" y="1699.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">V01 Причина и история</text>
+<text x="2796" y="1729.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">В программе — список замен</text>
+<rect x="2778" y="1769" width="374" height="116" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="2796" y="1798.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ВОПРОС / ДОПУЩЕНИЕ</text>
+<text x="2796" y="1831.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q06 Отзыв после срока?</text>
+<text x="2796" y="1861.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#243247">Q10 Имитаторы интеграций?</text>
+<text x="48" y="1957.10" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#243247">03   ИСКЛЮЧЕНИЯ И ОБРАТНЫЕ ПУТИ</text>
+<rect x="48" y="1988" width="1024" height="137" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="66" y="2017.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ОТЗЫВ ДО РЕШЕНИЯ</text>
+<text x="66" y="2051.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">C14 → E14: отбор прекращён, назначения закрываются.</text>
+<text x="66" y="2081.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Поздний отзыв — D03/Q06. После принятия — отказ.</text>
+<rect x="1088" y="1988" width="1024" height="137" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="1106" y="2017.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КОНФЛИКТ ИНТЕРЕСОВ</text>
+<text x="1106" y="2051.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">C08 → E08: рецензент отведён, требуется замена.</text>
+<text x="1106" y="2081.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Поздний конфликт и пересмотр решения — Q03/Q04.</text>
+<rect x="2128" y="1988" width="1024" height="137" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="2146" y="2017.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ОТКЛОНЕНИЕ / НЕТ ПОДТВЕРЖДЕНИЯ</text>
+<text x="2146" y="2051.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">E13: отказ ПК виден спикеру; оценка остаётся внутри.</text>
+<text x="2146" y="2081.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Accepted без ответа не попадает в публичную программу.</text>
+<rect x="48" y="2143" width="1024" height="137" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="66" y="2172.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ПРАВКИ И КОНКУРЕНТНЫЕ ДЕЙСТВИЯ</text>
+<text x="66" y="2206.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Не затирать версию или решение молча (D06).</text>
+<text x="66" y="2236.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Старая рецензия сохраняет привязку к старой версии.</text>
+<rect x="1088" y="2143" width="1024" height="137" rx="12" fill="#ffe1dc" stroke="#cd8d80" stroke-width="1.5"/>
+<text x="1106" y="2172.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">ОТКАЗ ПОСЛЕ ПОДТВЕРЖДЕНИЯ</text>
+<text x="1106" y="2206.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">C16 → E16: программа готовит отмену и замену.</text>
+<text x="1106" y="2236.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Черновик замены скрыт; публикация — по R23.</text>
+<rect x="2128" y="2143" width="1024" height="137" rx="12" fill="#eaddf7" stroke="#a18aba" stroke-width="1.5"/>
+<text x="2146" y="2172.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СБОЙ ПОЧТЫ / ПОВТОР ДОСТАВКИ</text>
+<text x="2146" y="2206.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">Решение остаётся в кабинете; сбой виден сотруднику.</text>
+<text x="2146" y="2236.55" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#243247">P10: повтор письма не повторяет решение ПК.</text>
+<text x="48" y="2363.10" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#243247">04   ГРАНИЦЫ ОТВЕТСТВЕННОСТИ И ЧТО СОГЛАСОВАТЬ</text>
+<rect x="48" y="2395" width="1544" height="222" rx="12" fill="#fff0b4" stroke="#b79b35" stroke-width="1.5"/>
+<text x="66" y="2424.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">КАНДИДАТ НА ОДНУ СЕРВИСНУЮ ОТВЕТСТВЕННОСТЬ</text>
+<text x="66" y="2459.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Подача и отбор владеют заявками, версиями, рецензиями, обсуждением,</text>
+<text x="66" y="2489.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">решениями ПК и ответами спикера. A1 «Заявка» и A2 «Рецензия»</text>
+<text x="66" y="2519.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">не обязаны становиться отдельными микросервисами.</text>
+<text x="66" y="2549.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Согласованность отзыва, конфликта и решения нужно обосновать на защите.</text>
+<text x="66" y="2579.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Начало реализации — после согласования объёма и защиты C4.</text>
+<rect x="1608" y="2395" width="1544" height="222" rx="12" fill="#edf0f3" stroke="#a4aeb9" stroke-width="1.5"/>
+<text x="1626" y="2424.45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#455267">СОСЕДИ И ОТКРЫТЫЕ ВОПРОСЫ</text>
+<text x="1626" y="2459.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Конференции → сроки/критерии; аккаунты → личность и права.</text>
+<text x="1626" y="2489.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Подготовка ← принятие; программа ← подтверждение/отказ.</text>
+<text x="1626" y="2519.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Уведомления ← просьба доставить сообщение; провайдер почты снаружи.</text>
+<text x="1626" y="2549.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Q09: вложения и хранение. Q10: допустимые имитаторы соседей.</text>
+<text x="1626" y="2579.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Q11: нагрузка и качество. Q12: согласованный охват R12–R16.</text>
+<rect x="48" y="2643" width="3104" height="110" rx="12" fill="#e9edf2"/>
+<text x="70" y="2682.25" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#243247">Проверить на демо: полный путь · поздние правки · собственный доклад / конфликт · чужая заявка · отзыв · отказ · сбой почты</text>
+<text x="70" y="2725.40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="400" fill="#243247">Гипотезы D01–D07 и вопросы Q01–Q12 раскрыты в EventStorming.md. Состав команды, подгруппа и доступ преподавателя ещё нужны.</text>
+<text x="48" y="2808.70" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="400" fill="#596577">Источник: docs/Description.md и docs/Requirements.md · C — команда, E — событие, P — политика · схемы не задают транспорт или стек</text>
+</svg>
