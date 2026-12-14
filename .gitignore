@@ -2,3 +2,14 @@
 /docs/images/
 !/docs/EventStorming.md
 !/docs/EventStorming.svg
+
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.db
+.env
+node_modules/
+dist/
+.local/

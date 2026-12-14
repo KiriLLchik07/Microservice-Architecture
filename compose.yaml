@@ -1,0 +1,68 @@
+x-db: &db
+  image: postgres:16-alpine
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+    interval: 3s
+    timeout: 3s
+    retries: 20
+
+x-app: &app
+  build: .
+  environment: &env
+    SERVICE_TOKEN: ${SERVICE_TOKEN:-local-service-only}
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+    interval: 5s
+    timeout: 3s
+    retries: 15
+
+services:
+  core-db:
+    <<: *db
+    environment:
+      POSTGRES_USER: platform
+      POSTGRES_PASSWORD: local_core
+    volumes: [core-data:/var/lib/postgresql/data]
+  selection-db:
+    <<: *db
+    environment:
+      POSTGRES_USER: selection
+      POSTGRES_PASSWORD: local_selection
+    volumes: [selection-data:/var/lib/postgresql/data]
+  mail:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
+  core:
+    <<: *app
+    command: uvicorn core.core_api:app --host 0.0.0.0 --port 8000
+    environment:
+      <<: *env
+      CORE_DB: postgresql+psycopg://platform:local_core@core-db/platform
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo-talks}
+      SMTP_HOST: mail
+      WEB_URL: http://localhost:${WEB_PORT:-8080}
+    depends_on:
+      core-db: {condition: service_healthy}
+  selection:
+    <<: *app
+    command: uvicorn selection.submission_controller:app --host 0.0.0.0 --port 8000
+    environment:
+      <<: *env
+      SELECTION_DB: postgresql+psycopg://selection:local_selection@selection-db/selection
+      CORE_URL: http://core:8000
+    depends_on:
+      selection-db: {condition: service_healthy}
+      core: {condition: service_healthy}
+  web:
+    build: ./web
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:80"]
+    depends_on:
+      selection: {condition: service_healthy}
+volumes:
+  core-data:
+  selection-data:

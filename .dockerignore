@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!core/
+!selection/
+!common.py
+**/__pycache__/
