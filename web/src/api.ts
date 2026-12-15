@@ -105,6 +105,10 @@ export const names: Record<string, string> = {
   withdrawn: "Отозван",
 };
 export const fields: Record<string, string> = {
+  login: "Логин",
+  password: "Пароль",
+  name: "Имя и фамилия",
+  editionId: "Выпуск",
   title: "Название доклада",
   abstract: "Тезисы",
   benefit: "Польза для слушателей",

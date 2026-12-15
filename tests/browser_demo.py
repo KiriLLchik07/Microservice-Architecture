@@ -3,21 +3,22 @@
 import os
 import subprocess
 import time
+from collections.abc import Callable
 from pathlib import Path
 from uuid import uuid4
 
 import httpx
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Browser, Page, expect, sync_playwright
 
 URL = "http://localhost:18080"
 TITLE = "Как не потерять событие между двумя сервисами"
 
 
-def click(page, name):
+def click(page: Page, name: str) -> None:
     page.get_by_role("button", name=name, exact=True).click()
 
 
-def login(browser, role):
+def login(browser: Browser, role: str) -> Page:
     page = browser.new_page(viewport={"width": 1360, "height": 850})
     page.set_default_timeout(10000)
     page.goto(URL)
@@ -27,17 +28,17 @@ def login(browser, role):
     return page
 
 
-def detail(page):
+def detail(page: Page) -> None:
     page.get_by_role("button", name=TITLE).click()
     page.locator("h1").filter(has_text=TITLE).wait_for()
 
 
-def check_mobile(page):
+def check_mobile(page: Page) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
-def scenario(browser):
+def scenario(browser: Browser) -> Page:
     speaker = login(browser, "Спикер")
     click(speaker, "Новая заявка")
     check_mobile(speaker)
@@ -123,16 +124,94 @@ def scenario(browser):
             print(
                 "OK · заявка, вложение, рецензия, решение, подтверждение, программа, 4 письма"
             )
-            return
+            return speaker
         time.sleep(1)
     raise AssertionError("Проверьте доставку писем")
 
 
-def main():
+def check_account(browser: Browser) -> None:
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.goto(URL)
+    click(page, "Регистрация спикера")
+    check_mobile(page)
+    page.get_by_label("Имя и фамилия").fill("Тестовый спикер")
+    page.get_by_label("Логин").fill("speaker_27")
+    page.get_by_label("Пароль").fill("test-password")
+    click(page, "Создать аккаунт")
+    page.get_by_role("heading", name="Мои заявки").wait_for()
+    click(page, "Выйти")
+    click(page, "Свой аккаунт")
+    page.get_by_label("Логин").fill("speaker_27")
+    page.get_by_label("Пароль").fill("test-password")
+    click(page, "Войти в кабинет")
+    page.get_by_role("heading", name="Мои заявки").wait_for()
+    print("OK · регистрация и повторный вход")
+
+
+def check_recovery(speaker: Page, compose: Callable[..., str]) -> None:
+    compose("stop", "mailer", "redis")
+    speaker.once("dialog", lambda dialog: dialog.accept())
+    click(speaker, "Отказаться от участия")
+    expect(speaker.locator(".tag.declined")).to_be_visible()
+    token = (
+        httpx.post(
+            URL + "/core/login", json={"login": "pavel", "password": "demo-talks"}
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+
+    def letters() -> list[dict[str, object]]:
+        response = httpx.get(
+            URL + "/core/editions/siberia/operations",
+            headers={"Authorization": "Bearer " + token},
+        )
+        return list(response.raise_for_status().json()["letters"])
+
+    for _ in range(15):
+        if len(letters()) == 5:
+            break
+        time.sleep(1)
+    pending = [entry for entry in letters() if not entry["sent"]]
+    assert len(pending) == 1 and pending[0]["attempts"] == 0
+    compose("start", "redis")
+    for _ in range(20):
+        if (
+            compose(
+                "exec",
+                "-T",
+                "redis",
+                "redis-cli",
+                "--raw",
+                "ZRANGE",
+                "mail:ready",
+                "0",
+                "-1",
+            )
+            == pending[0]["id"]
+        ):
+            break
+        time.sleep(1)
+    else:
+        raise AssertionError("Ядро не восстановило задание в Redis")
+    compose("start", "mailer")
+    for _ in range(20):
+        if all(letter["sent"] for letter in letters()):
+            break
+        time.sleep(1)
+    time.sleep(2)
+    assert all(letter["sent"] and letter["attempts"] == 1 for letter in letters())
+    assert httpx.get("http://localhost:18025/api/v1/messages").json()["total"] == 5
+    print(
+        "OK · во время сбоя Redis отказ принят, после восстановления письмо отправлено один раз"
+    )
+
+
+def main() -> None:
     project = "tribuna-test-" + uuid4().hex[:12]
 
-    def compose(*args):
-        subprocess.run(
+    def compose(*args: str) -> str:
+        return subprocess.run(
             ["docker", "compose", "-p", project, *args],
             cwd=Path(__file__).resolve().parents[1],
             env={
@@ -142,13 +221,17 @@ def main():
                 "DEMO_PASSWORD": "demo-talks",
             },
             check=True,
-        )
+            text=True,
+            stdout=subprocess.PIPE,
+        ).stdout.strip()
 
     try:
         compose("up", "-d", "--build", "--wait")
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel="chrome", headless=True)
-            scenario(browser)
+            check_account(browser)
+            speaker = scenario(browser)
+            check_recovery(speaker, compose)
             browser.close()
     finally:
         compose("down", "--volumes", "--rmi", "local")

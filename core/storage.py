@@ -3,7 +3,7 @@ from datetime import datetime
 from sqlalchemy import JSON, DateTime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from common import database, now, uid
+from common import Json, database, now, uid
 
 db = database("CORE_DB")
 
@@ -16,7 +16,7 @@ class Account(Base):
     __tablename__ = "accounts"
     id: Mapped[str] = mapped_column(primary_key=True)
     name: Mapped[str]
-    roles: Mapped[dict] = mapped_column(JSON)
+    roles: Mapped[dict[str, list[str]]] = mapped_column(JSON)
     password: Mapped[str]
 
 
@@ -33,15 +33,15 @@ class Edition(Base):
     name: Mapped[str]
     deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     timezone: Mapped[str]
-    criteria: Mapped[list] = mapped_column(JSON)
-    published: Mapped[list] = mapped_column(JSON, default=list)
-    changes: Mapped[list] = mapped_column(JSON, default=list)
+    criteria: Mapped[list[str]] = mapped_column(JSON)
+    published: Mapped[list[Json]] = mapped_column(JSON, default=list)
+    changes: Mapped[list[Json]] = mapped_column(JSON, default=list)
 
 
 class Inbox(Base):
     __tablename__ = "inbox"
     id: Mapped[str] = mapped_column(primary_key=True)
-    body: Mapped[dict] = mapped_column(JSON)
+    body: Mapped[Json] = mapped_column(JSON)
 
 
 class Talk(Base):
@@ -51,9 +51,9 @@ class Talk(Base):
     speaker: Mapped[str]
     sequence: Mapped[int] = mapped_column(default=0)
     status: Mapped[str]
-    public: Mapped[dict | None] = mapped_column(JSON)
+    public: Mapped[Json | None] = mapped_column(JSON)
     slot: Mapped[str | None]
-    history: Mapped[list] = mapped_column(JSON, default=list)
+    history: Mapped[list[Json]] = mapped_column(JSON, default=list)
 
 
 class Letter(Base):

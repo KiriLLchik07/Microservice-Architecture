@@ -1,8 +1,11 @@
+from common import Context, Json
+
 from .reviews import assigned
+from .state import Snapshot
 from .submissions import current, staff
 
 
-def access(a, c):
+def access(a: Snapshot, c: Context) -> str | None:
     if a["owner"] == c.user and "speaker" in c.roles:
         return "owner"
     if a["status"] != "draft":
@@ -13,19 +16,24 @@ def access(a, c):
     return None
 
 
-def present(a, c, brief=False):
+def present(a: Snapshot, c: Context, brief: bool = False) -> Json | None:
     role = access(a, c)
     if not role:
         return None
-    d = {
-        k: a[k]
-        for k in ("id", "version", "status", "owner", "current", "pending", "updated")
-    }
+    d: Json = dict(
+        id=a["id"],
+        version=a["version"],
+        status=a["status"],
+        owner=a["owner"],
+        current=a["current"],
+        pending=a["pending"],
+        updated=a["updated"],
+    )
     d.update(view=role, title=current(a)["title"] or "Без названия")
     if brief:
         return d
 
-    def clean(content):
+    def clean(content: Json) -> Json:
         return {k: v for k, v in content.items() if k != "attachment"} | {
             "hasFile": bool(content["attachment"])
         }
@@ -44,6 +52,11 @@ def present(a, c, brief=False):
         if d["decision"]:
             d["decision"] = {k: v for k, v in d["decision"].items() if k != "by"}
     else:
-        for key in ("messages", "assignments", "conflicts", "reviews", "history"):
-            d[key] = a[key]
+        d.update(
+            messages=a["messages"],
+            assignments=a["assignments"],
+            conflicts=a["conflicts"],
+            reviews=a["reviews"],
+            history=a["history"],
+        )
     return d

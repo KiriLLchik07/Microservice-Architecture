@@ -29,6 +29,14 @@ services:
       POSTGRES_USER: selection
       POSTGRES_PASSWORD: local_selection
     volumes: [selection-data:/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
   mail:
     image: axllent/mailpit:v1.27
     ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
@@ -37,12 +45,23 @@ services:
     command: uvicorn core.core_api:app --host 0.0.0.0 --port 8000
     environment:
       <<: *env
-      CORE_DB: postgresql+psycopg://platform:local_core@core-db/platform
+      REDIS_URL: &redis-url redis://redis:6379/0
+      CORE_DB: &core-db-url postgresql+psycopg://platform:local_core@core-db/platform
       DEMO_PASSWORD: ${DEMO_PASSWORD:-demo-talks}
+    depends_on:
+      core-db: {condition: service_healthy}
+  mailer:
+    build: .
+    command: python -m core.mailer
+    restart: on-failure
+    environment:
+      CORE_DB: *core-db-url
+      REDIS_URL: *redis-url
       SMTP_HOST: mail
       WEB_URL: http://localhost:${WEB_PORT:-8080}
     depends_on:
-      core-db: {condition: service_healthy}
+      core: {condition: service_healthy}
+      redis: {condition: service_healthy}
   selection:
     <<: *app
     command: uvicorn selection.submission_controller:app --host 0.0.0.0 --port 8000

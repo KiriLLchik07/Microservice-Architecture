@@ -1,0 +1,8 @@
+[tool.mypy]
+python_version = "3.11"
+files = ["common.py", "core", "selection", "tests"]
+strict = true
+show_error_codes = true
+
+[tool.ruff]
+target-version = "py311"

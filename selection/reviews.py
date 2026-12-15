@@ -2,8 +2,9 @@ from typing import Annotated
 
 from pydantic import Field
 
-from common import Schema, now, require
+from common import Context, Schema, now, require
 
+from .state import AssignmentRecord, ReviewRecord, Snapshot
 from .submissions import authors, in_review, staff
 
 
@@ -21,16 +22,16 @@ class Review(Schema):
     rationale: str = Field(min_length=1, max_length=3000)
 
 
-def assigned(a, c):
+def assigned(a: Snapshot, c: Context) -> bool:
     return staff(a, c, "reviewer") and any(
         x["active"] and x["user"] == c.user for x in a["assignments"]
     )
 
 
-def assign(a, c, data):
+def assign(a: Snapshot, c: Context, data: Assignment) -> None:
     require(staff(a, c, "coordinator"))
     in_review(a)
-    user = data["reviewerId"]
+    user = data.reviewerId
     require(
         user in c.reviewers and user not in authors(a) and user not in a["conflicts"],
         "Рецензент недоступен, указан автором или отведён",
@@ -41,12 +42,12 @@ def assign(a, c, data):
         409,
     )
     a["assignments"].append(
-        dict(user=user, active=True, by=c.user, at=now().isoformat())
+        AssignmentRecord(user=user, active=True, by=c.user, at=now().isoformat())
     )
 
 
-def recuse(a, c, data):
-    user = data["reviewerId"]
+def recuse(a: Snapshot, c: Context, data: Recusal) -> None:
+    user = data.reviewerId
     require(staff(a, c, "coordinator") or (assigned(a, c) and c.user == user))
     in_review(a)
     require(
@@ -55,14 +56,16 @@ def recuse(a, c, data):
     a["conflicts"].append(user)
     for m in a["assignments"]:
         if m["user"] == user:
-            m.update(active=False, reason=data["reason"], recusedBy=c.user)
+            m["active"] = False
+            m["reason"] = data.reason
+            m["recusedBy"] = c.user
 
 
-def review(a, c, data):
+def review(a: Snapshot, c: Context, data: Review) -> None:
     require(assigned(a, c), "Нет действующего назначения")
     in_review(a)
-    require(data["revisionId"] == a["current"], "Версия изменилась", 412)
-    require(set(data["scores"]) == set(c.criteria), "Оцените все критерии выпуска", 422)
+    require(data.revisionId == a["current"], "Версия изменилась", 412)
+    require(set(data.scores) == set(c.criteria), "Оцените все критерии выпуска", 422)
     require(
         not any(
             r["user"] == c.user
@@ -74,7 +77,12 @@ def review(a, c, data):
         409,
     )
     a["reviews"].append(
-        dict(
-            **data, user=c.user, at=now().isoformat(), criteriaVersion=c.criteriaVersion
+        ReviewRecord(
+            scores=data.scores,
+            rationale=data.rationale,
+            revisionId=data.revisionId,
+            user=c.user,
+            at=now().isoformat(),
+            criteriaVersion=c.criteriaVersion,
         )
     )

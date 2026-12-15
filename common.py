@@ -3,47 +3,73 @@
 import asyncio
 import logging
 import os
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Any, Literal, TypeVar
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationInfo,
+    field_validator,
+)
 from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+Json = dict[str, Any]
+T = TypeVar("T")
 
 
-def now():
+def now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def uid():
+def uid() -> str:
     return str(uuid4())
 
 
-def require(condition, detail="Нет доступа", status=403):
+def require(
+    condition: object, detail: object = "Нет доступа", status: int = 403
+) -> None:
     if not condition:
         raise HTTPException(status, detail)
+
+
+def required(value: T | None, detail: str = "Нет доступа", status: int = 403) -> T:
+    if value is None:
+        raise HTTPException(status, detail)
+    return value
 
 
 def bearer(
     credentials: HTTPAuthorizationCredentials | None = Depends(
         HTTPBearer(auto_error=False)
     ),
-):
-    require(credentials, "Войдите в кабинет", 401)
+) -> str:
+    credentials = required(credentials, "Войдите в кабинет", 401)
     return "Bearer " + credentials.credentials
 
 
-def database(name):
+def database(name: str) -> sessionmaker[Session]:
     engine = create_engine(os.environ[name], pool_pre_ping=True)
     return sessionmaker(engine, expire_on_commit=False)
 
 
-def service(name, base, db, init, tick, prefix=""):
-    async def work():
+def service(
+    name: str,
+    base: type[DeclarativeBase],
+    db: sessionmaker[Session],
+    init: Callable[[], None],
+    tick: Callable[[], None],
+    prefix: str = "",
+) -> FastAPI:
+    async def work() -> None:
         while True:
             try:
                 await asyncio.to_thread(tick)
@@ -52,7 +78,7 @@ def service(name, base, db, init, tick, prefix=""):
             await asyncio.sleep(1)
 
     @asynccontextmanager
-    async def lifecycle(app):
+    async def lifecycle(app: FastAPI) -> AsyncIterator[None]:
         base.metadata.create_all(db.kw["bind"])
         init()
         task = asyncio.create_task(work()) if os.getenv("WORKERS", "1") == "1" else None
@@ -72,7 +98,7 @@ def service(name, base, db, init, tick, prefix=""):
     )
 
     @app.get("/health")
-    def health():
+    def health() -> dict[str, bool]:
         with db() as s:
             s.execute(text("select 1"))
         return {"ok": True}
@@ -113,30 +139,34 @@ class ConfirmationPayload(Payload):
     duration: int | None = Field(default=None, ge=5, le=180)
 
 
+EventKind = Literal[
+    "ApplicationSubmitted",
+    "ApplicationWithdrawn",
+    "DecisionRecorded",
+    "SpeakerQuestionPosted",
+    "ParticipationConfirmed",
+    "ParticipationDeclined",
+]
+
+
 class Event(Schema):
     eventId: str
-    type: Literal[
-        "ApplicationSubmitted",
-        "ApplicationWithdrawn",
-        "DecisionRecorded",
-        "SpeakerQuestionPosted",
-        "ParticipationConfirmed",
-        "ParticipationDeclined",
-    ]
+    type: EventKind
     schemaVersion: Literal[1] = 1
     applicationId: str
     editionId: str
     sequence: int = Field(gt=0)
     occurredAt: AwareDatetime
-    payload: dict
+    payload: Json
 
     @field_validator("payload")
     @classmethod
-    def validate_payload(cls, payload, info):
-        model = {
+    def validate_payload(cls, payload: Json, info: ValidationInfo) -> Json:
+        models: dict[str, type[Payload]] = {
             "DecisionRecorded": DecisionPayload,
             "ParticipationConfirmed": ConfirmationPayload,
-        }.get(info.data.get("type"), Payload)
+        }
+        model = models.get(info.data.get("type", ""), Payload)
         p = model.model_validate(payload)
         if isinstance(p, ConfirmationPayload) and (
             p.authors[0] != p.owner or len(set(p.authors)) != len(p.authors)

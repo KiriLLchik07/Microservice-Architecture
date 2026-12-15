@@ -1,14 +1,16 @@
-from common import require
+from sqlalchemy.orm import Session
+
+from common import Event, require, required
 
 from . import program
 from .notifications import notify, subjects
 from .storage import Account, Edition, Inbox, Talk
 
 
-def consume(s, event):
+def consume(s: Session, event: Event) -> dict[str, bool]:
     # A short lock per edition also serializes publication with slot release.
     edition = s.get(Edition, event.editionId, with_for_update=True)
-    require(edition, "Нет такого выпуска", 404)
+    edition = required(edition, "Нет такого выпуска", 404)
     previous = s.get(Inbox, event.eventId)
     body = event.model_dump(mode="json")
     if previous:

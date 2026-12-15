@@ -1,3 +1,5 @@
+from sqlalchemy.orm import Session
+
 from .storage import Letter
 
 subjects = {
@@ -10,5 +12,5 @@ subjects = {
 }
 
 
-def notify(s, edition, user, subject):
+def notify(s: Session, edition: str, user: str, subject: str) -> None:
     s.add(Letter(edition=edition, recipient=user, subject=subject))

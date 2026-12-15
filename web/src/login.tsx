@@ -51,6 +51,9 @@ const roles = [
   { title: "Поддержка", users: [["vera", "Вера Белова"]], icon: Headphones },
 ];
 export function Login({ run, onProgram }: { run: Run; onProgram: () => void }) {
+  const [mode, setMode] = useState<"demo" | "login" | "register">("demo");
+  const demo = mode === "demo",
+    register = mode === "register";
   const [role, setRole] = useState(0),
     [login, setUser] = useState("anna");
   return (
@@ -111,62 +114,132 @@ export function Login({ run, onProgram }: { run: Run; onProgram: () => void }) {
       </section>
       <section className="signin">
         <div>
-          <small>ДЕМО-ДОСТУП</small>
-          <h2>Вход в кабинет</h2>
-          <p>Выберите роль и участника конференции.</p>
-          <div className="roles">
-            {roles.map(({ title, icon: Icon, users }, i) => (
-              <button
-                key={title}
-                aria-pressed={i === role}
-                onClick={() => {
-                  setRole(i);
-                  setUser(users[0][0]);
-                }}
-              >
-                <Icon size={18} />
-                {title}
-              </button>
-            ))}
-          </div>
+          <small>{demo ? "ДЕМО-ДОСТУП" : "ЛИЧНЫЙ КАБИНЕТ"}</small>
+          <h2>{register ? "Регистрация спикера" : "Вход в кабинет"}</h2>
+          <p>
+            {demo
+              ? "Выберите роль и участника конференции."
+              : register
+                ? "Выберите выпуск для подачи доклада."
+                : "Введите логин и пароль от кабинета."}
+          </p>
+          {demo && (
+            <div className="roles">
+              {roles.map(({ title, icon: Icon, users }, i) => (
+                <button
+                  key={title}
+                  aria-pressed={i === role}
+                  onClick={() => {
+                    setRole(i);
+                    setUser(users[0][0]);
+                  }}
+                >
+                  <Icon size={18} />
+                  {title}
+                </button>
+              ))}
+            </div>
+          )}
           <form
+            key={mode}
             onSubmit={(e) => {
               e.preventDefault();
-              const password = new FormData(e.currentTarget).get("password");
+              const data = Object.fromEntries(
+                new FormData(e.currentTarget).entries(),
+              );
               run(async () => {
-                const r = await api<{ token: string }>("/core/login", {
-                  login,
-                  password,
-                });
+                const r = await api<{ token: string }>(
+                  register ? "/core/register" : "/core/login",
+                  demo ? { login, password: data.password } : data,
+                );
                 sessionStorage.setItem("session", r.token);
                 location.reload();
               });
             }}
           >
-            <label>
-              Участник
-              <select value={login} onChange={(e) => setUser(e.target.value)}>
-                {roles[role].users.map(([id, n]) => (
-                  <option key={id} value={id}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {register && (
+              <>
+                <label>
+                  Имя и фамилия
+                  <input
+                    name="name"
+                    autoComplete="name"
+                    required
+                    minLength={2}
+                    maxLength={100}
+                  />
+                </label>
+                <label>
+                  Конференция
+                  <select name="editionId">
+                    <option value="siberia">Сибирь · 2027</option>
+                    <option value="ural">Урал · 2027</option>
+                  </select>
+                </label>
+              </>
+            )}
+            {demo ? (
+              <label>
+                Участник
+                <select value={login} onChange={(e) => setUser(e.target.value)}>
+                  {roles[role].users.map(([id, n]) => (
+                    <option key={id} value={id}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <label>
+                Логин
+                <input
+                  name="login"
+                  autoComplete="username"
+                  required
+                  maxLength={40}
+                  pattern={
+                    register ? "[a-zA-Z][a-zA-Z0-9_\\-]{2,39}" : undefined
+                  }
+                  title="От 3 до 40 символов. Начните с латинской буквы, далее можно использовать цифры, дефис и подчёркивание."
+                  placeholder={register ? "Например, speaker_27" : undefined}
+                />
+              </label>
+            )}
             <label>
               Пароль
               <input
                 name="password"
                 type="password"
-                defaultValue="demo-talks"
-                autoComplete="current-password"
+                defaultValue={demo ? "demo-talks" : ""}
+                minLength={register ? 10 : 1}
+                maxLength={256}
+                placeholder={register ? "Минимум 10 символов" : undefined}
+                autoComplete={register ? "new-password" : "current-password"}
                 required
               />
             </label>
             <button className="primary wide">
-              Войти в кабинет <ArrowRight size={19} />
+              {register ? "Создать аккаунт" : "Войти в кабинет"}{" "}
+              <ArrowRight size={19} />
             </button>
           </form>
+          <div className="auth-links">
+            {!demo && (
+              <button className="link" onClick={() => setMode("demo")}>
+                Демо-доступ
+              </button>
+            )}
+            {mode !== "login" && (
+              <button className="link" onClick={() => setMode("login")}>
+                Свой аккаунт
+              </button>
+            )}
+            {!register && (
+              <button className="link" onClick={() => setMode("register")}>
+                Регистрация спикера
+              </button>
+            )}
+          </div>
           <button className="link wide" onClick={onProgram}>
             Открыть программу без входа
           </button>

@@ -3,21 +3,22 @@ from datetime import timedelta
 
 import httpx
 from sqlalchemy import exists, select, update
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import Session, aliased
 
-from common import Event, now, uid
+from common import Event, EventKind, Json, now, uid
 
-from .repository import Outbox, db
+from .repository import Application, Outbox, db
+from .state import Snapshot
 from .submissions import current
 
 URL = os.environ["CORE_URL"]
 HEADERS = {"X-Service-Token": os.environ["SERVICE_TOKEN"]}
 
 
-def enqueue(s, row, a, kind):
+def enqueue(s: Session, row: Application, a: Snapshot, kind: EventKind) -> None:
     row.sequence += 1
     content = current(a)
-    payload = dict(owner=a["owner"], revisionId=a["current"])
+    payload: Json = dict(owner=a["owner"], revisionId=a["current"])
     if kind == "DecisionRecorded":
         payload["result"] = a["status"]
     if kind == "ParticipationConfirmed":
@@ -46,13 +47,13 @@ def enqueue(s, row, a, kind):
     )
 
 
-def send(body):
+def send(body: Json) -> httpx.Response:
     return httpx.post(
         URL + "/internal/v1/selection-events", json=body, headers=HEADERS, timeout=2
     )
 
 
-def publish():
+def publish() -> None:
     earlier = aliased(Outbox)
     blocked = exists().where(
         earlier.application == Outbox.application,

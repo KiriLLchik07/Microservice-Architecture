@@ -1,6 +1,7 @@
 """Run explicitly against local Compose. Leaves one submitted example for the committee."""
 
 import os
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from uuid import uuid4
@@ -8,10 +9,10 @@ from uuid import uuid4
 import httpx
 
 
-def race(send):
+def race(send: Callable[[int], httpx.Response]) -> list[httpx.Response]:
     barrier = Barrier(2, timeout=5)
 
-    def run(i):
+    def run(i: int) -> httpx.Response:
         barrier.wait()
         return send(i)
 
@@ -19,7 +20,7 @@ def race(send):
         return list(pool.map(run, [0, 1]))
 
 
-def main():
+def main() -> None:
     root = "/v1/applications"
     base = "http://127.0.0.1:" + str(int(os.getenv("WEB_PORT", "8080")))
     with httpx.Client(base_url=base, timeout=10) as client:
