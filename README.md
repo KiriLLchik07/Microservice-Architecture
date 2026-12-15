@@ -61,6 +61,18 @@ docker compose start mailer
 
 Через несколько секунд проверьте письмо в Mailpit. Если перезапустить Redis, ядро восстановит задания из базы. Можно запустить несколько обработчиков командой `docker compose up -d --scale mailer=2`.
 
+## Где искать код
+
+| Задача | Папки и файлы |
+| --- | --- |
+| Зарегистрировать спикера | [Форма](web/src/registration/RegistrationForm.tsx) → [маршрут](core/registration/api.py) → [регистрация](core/registration/service.py) → [запись аккаунта](core/infrastructure/accounts.py) |
+| Войти и завершить сеанс | [Форма входа](web/src/authentication/LoginForm.tsx), [проверка пароля](core/authentication/service.py), [сессии](core/authentication/sessions.py) |
+| Изменить сроки или программу | [Выпуски](core/editions), [программа](core/program), [приём событий отбора](core/events). В каждом модуле `api.py` принимает запросы, `service.py` выполняет операцию. |
+| Подать и оценить заявку | [HTTP API](selection/api) → [сценарии](selection/application) → [правила отбора](selection/domain). [Инфраструктура](selection/infrastructure) отвечает за БД и HTTP-запросы к ядру. |
+| Отправить письмо | [Уведомления ядра](core/notifications) → [очередь Redis](platform_storage/mail_queue.py) → [получение заданий](mailer/worker.py) → [доставка и повторы](mailer/delivery.py) → [SMTP](mailer/smtp.py) |
+
+В [shared](shared) находятся общие форматы сообщений и технические функции. [platform_storage](platform_storage) содержит подключение к базе ядра, модель письма и очередь. Эти модули нужны только ядру и почтовому обработчику. У сервиса отбора своя база.
+
 ## Проверки
 
 Для локальных тестов нужен Python 3.11. Из корня проекта выполните
@@ -71,10 +83,11 @@ source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 python -m mypy
 python -m pytest -q
-ruff check common.py core selection tests
+ruff check core selection mailer shared platform_storage tests
 ```
 
-- Строгий режим mypy настроен в [pyproject.toml](pyproject.toml) для обоих приложений, общих типов и тестов.
+- Строгий режим mypy настроен в [pyproject.toml](pyproject.toml) для всех пакетов Python и тестов.
+- [Тесты структуры](tests/test_architecture.py) проверяют границы сервисов, зависимости слоёв и имена переменных Python.
 - [Тесты API и бизнес-правил](tests/test_scenario.py) используют временные базы SQLite и два приложения FastAPI. Они проверяют права, версии, конфликты, повторную доставку, сбои ядра и почты, подтверждение и замену.
 - [Проверка конкуренции](tests/live.py) запускается командой `python tests/live.py` на работающем демостенде с открытым приёмом. Она отправляет две одинаковые команды создания и две разные правки одной версии через Nginx и PostgreSQL. В очереди остаётся **одна новая заявка Ивана** за запуск.
 - [Браузерный тест](tests/browser_demo.py) требует Docker, Google Chrome и свободные порты 18080 и 18025. После установки зависимостей для разработки выполните `python tests/browser_demo.py`. Тест создаёт отдельный проект Compose со случайным именем, проверяет регистрацию и вход, четыре роли, мобильную форму, закрытое вложение и программу гостя. Затем останавливает Redis и обработчик, проверяет сохранение отказа спикера и однократное получение пятого письма после восстановления. По завершении удаляет ресурсы своего тестового проекта.

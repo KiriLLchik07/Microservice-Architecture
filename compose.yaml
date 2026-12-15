@@ -7,7 +7,6 @@ x-db: &db
     retries: 20
 
 x-app: &app
-  build: .
   environment: &env
     SERVICE_TOKEN: ${SERVICE_TOKEN:-local-service-only}
   healthcheck:
@@ -42,6 +41,7 @@ services:
     ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
   core:
     <<: *app
+    build: {context: ., target: core}
     command: uvicorn core.core_api:app --host 0.0.0.0 --port 8000
     environment:
       <<: *env
@@ -51,8 +51,8 @@ services:
     depends_on:
       core-db: {condition: service_healthy}
   mailer:
-    build: .
-    command: python -m core.mailer
+    build: {context: ., target: mailer}
+    command: python -m mailer.worker
     restart: on-failure
     environment:
       CORE_DB: *core-db-url
@@ -64,7 +64,8 @@ services:
       redis: {condition: service_healthy}
   selection:
     <<: *app
-    command: uvicorn selection.submission_controller:app --host 0.0.0.0 --port 8000
+    build: {context: ., target: selection}
+    command: uvicorn selection.main:app --host 0.0.0.0 --port 8000
     environment:
       <<: *env
       SELECTION_DB: postgresql+psycopg://selection:local_selection@selection-db/selection

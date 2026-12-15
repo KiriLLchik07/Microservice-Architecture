@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowUpRight, LogOut, X } from "lucide-react";
 import { api, Person, Edition, Run, root, Detail, Item, names } from "./api";
-import { Inbox } from "./inbox";
-import { Office } from "./office";
-import { Public } from "./program";
-import { Application, Editor } from "./detail";
-import { Login, Brand } from "./login";
+import { Inbox } from "./applications/Inbox";
+import { Office } from "./program/Office";
+import { Public } from "./program/Public";
+import { Application } from "./applications/Detail";
+import { Editor } from "./applications/Editor";
+import { Welcome } from "./authentication/Welcome";
+import { Brand } from "./authentication/Brand";
 import "@fontsource-variable/manrope";
 import "./style.css";
 
@@ -19,14 +21,14 @@ function App() {
     [guest, publicId] = useState("siberia"),
     [busy, setBusy] = useState(false),
     [notice, notify] = useState<{ bad: boolean; text: string }>();
-  const run: Run = async (f, success) => {
+  const run: Run = async (action, success) => {
     setBusy(true);
     notify(undefined);
     try {
-      await f();
+      await action();
       if (success) notify({ bad: false, text: success });
-    } catch (e) {
-      notify({ bad: true, text: (e as Error).message });
+    } catch (error) {
+      notify({ bad: true, text: (error as Error).message });
     } finally {
       setBusy(false);
     }
@@ -37,18 +39,18 @@ function App() {
     return () => clearTimeout(id);
   }, [notice]);
   async function reload(id: string) {
-    const c = await api<Edition>("/core/editions/" + id);
+    const context = await api<Edition>("/core/editions/" + id);
     const rows =
-      c.roles.includes("organizer") || c.roles.includes("support")
+      context.roles.includes("organizer") || context.roles.includes("support")
         ? []
         : await api<Item[]>(root + "?editionId=" + id);
-    setCtx(c);
+    setCtx(context);
     setList(rows);
-    return c;
+    return context;
   }
-  function nav(p: string) {
+  function nav(destination: string) {
     notify(undefined);
-    go(p);
+    go(destination);
     window.scrollTo(0, 0);
   }
   const home = () => {
@@ -66,8 +68,8 @@ function App() {
       });
   }, []);
   async function open(id: string) {
-    const a = await api<Detail>(root + "/" + encodeURIComponent(id));
-    show(a);
+    const application = await api<Detail>(root + "/" + encodeURIComponent(id));
+    show(application);
     nav("detail");
   }
   const signed = user && ctx;
@@ -75,7 +77,7 @@ function App() {
     <>
       <div inert={busy} aria-busy={busy}>
         {!signed && page !== "program" ? (
-          <Login run={run} onProgram={() => nav("program")} />
+          <Welcome run={run} onProgram={() => nav("program")} />
         ) : (
           <>
             <header>
@@ -120,8 +122,8 @@ function App() {
                     <select
                       aria-label="Выпуск"
                       value={ctx.editionId}
-                      onChange={(e) => {
-                        const id = e.target.value;
+                      onChange={(event) => {
+                        const id = event.target.value;
                         run(async () => {
                           const edition = await reload(id);
                           nav(
@@ -132,9 +134,9 @@ function App() {
                         });
                       }}
                     >
-                      {user.editions.map((e) => (
-                        <option value={e.id} key={e.id}>
-                          {e.name}
+                      {user.editions.map((edition) => (
+                        <option value={edition.id} key={edition.id}>
+                          {edition.name}
                         </option>
                       ))}
                     </select>
@@ -162,7 +164,7 @@ function App() {
                     <select
                       aria-label="Выпуск"
                       value={guest}
-                      onChange={(e) => publicId(e.target.value)}
+                      onChange={(event) => publicId(event.target.value)}
                     >
                       <option value="siberia">Сибирь · 2027</option>
                       <option value="ural">Урал · 2027</option>

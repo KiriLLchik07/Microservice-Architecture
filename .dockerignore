@@ -2,5 +2,7 @@
 !requirements.txt
 !core/
 !selection/
-!common.py
+!shared/
+!platform_storage/
+!mailer/
 **/__pycache__/

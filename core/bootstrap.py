@@ -3,22 +3,23 @@
 import os
 from datetime import timedelta
 
-from common import now
+from platform_storage.database import db
+from shared.utils import now
 
-from .access import password_hash
-from .storage import Account, Edition, db
+from .authentication.passwords import password_hash
+from .infrastructure.models import Account, Edition
 
 
 def seed() -> None:
     """Создаёт демонстрационные выпуски и учётные записи."""
-    with db.begin() as s:
+    with db.begin() as db_session:
         for key, name, days in [
             ("siberia", "Сибирь · 2027", 30),
             ("ural", "Урал · 2027", 60),
         ]:
-            if s.get(Edition, key):
+            if db_session.get(Edition, key):
                 continue
-            s.add(
+            db_session.add(
                 Edition(
                     id=key,
                     name=name,
@@ -38,12 +39,12 @@ def seed() -> None:
             ("vera", "Вера Белова", ["support"]),
             ("max", "Максим Котов", ["chair", "coordinator", "reviewer"]),
         ]:
-            if s.get(Account, user):
+            if db_session.get(Account, user):
                 continue
             mapping = {"siberia": roles} if user != "max" else {"ural": roles}
             if user in ("anna", "ivan", "pavel", "oleg", "lena"):
                 mapping["ural"] = roles
-            s.add(
+            db_session.add(
                 Account(
                     id=user,
                     name=name,

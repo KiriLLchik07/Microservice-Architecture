@@ -107,7 +107,7 @@ def scenario(browser: Browser) -> Page:
     click(organizer, "Назначить время")
     expect(organizer.get_by_role("alert")).to_contain_text("Сохранено")
     assert not httpx.get(URL + "/core/program/siberia").json()["talks"]
-    organizer.once("dialog", lambda d: d.accept())
+    organizer.once("dialog", lambda dialog: dialog.accept())
     with organizer.expect_response("**/siberia/publish") as result:
         click(organizer, "Опубликовать программу")
     assert result.value.ok

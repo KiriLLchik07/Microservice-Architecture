@@ -12,9 +12,9 @@ import httpx
 def race(send: Callable[[int], httpx.Response]) -> list[httpx.Response]:
     barrier = Barrier(2, timeout=5)
 
-    def run(i: int) -> httpx.Response:
+    def run(index: int) -> httpx.Response:
         barrier.wait()
-        return send(i)
+        return send(index)
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         return list(pool.map(run, [0, 1]))
@@ -56,17 +56,19 @@ def main() -> None:
         results = race(
             lambda _: client.post(root, headers={"Idempotency-Key": key}, json=body)
         )
-        first, second = [r.raise_for_status().json() for r in results]
+        first, second = [response.raise_for_status().json() for response in results]
         assert first == second and first["version"] == 1
         path = root + "/" + first["id"]
         results = race(
-            lambda i: client.patch(
+            lambda index: client.patch(
                 path + "/draft",
                 headers={"If-Match": '"1"', "Idempotency-Key": str(uuid4())},
-                json={"duration": [30, 45][i]},
+                json={"duration": [30, 45][index]},
             )
         )
-        assert sorted(r.status_code for r in results) == [200, 412], results
+        assert sorted(response.status_code for response in results) == [200, 412], (
+            results
+        )
         stored = client.get(path).raise_for_status()
         assert stored.headers["ETag"] == '"2"'
         assert stored.json()["content"]["duration"] == [30, 45][results[1].is_success]

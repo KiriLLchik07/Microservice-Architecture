@@ -23,13 +23,17 @@ os.environ.update(
     WORKERS="0",
 )
 
-from common import Json, now
-from core import core_api, mail_queue, mailer
-from core.storage import Edition, Inbox, Letter, Talk
-from core.storage import db as core_db
-from selection import publisher
-from selection import submission_controller as api
-from selection.repository import Application, Outbox, Receipt, db
+from core import core_api
+from core.infrastructure.models import Edition, Inbox, Talk
+from mailer import delivery as mailer
+from platform_storage import mail_queue
+from platform_storage.database import db as core_db
+from platform_storage.letters import Letter
+from selection import main as api
+from selection.infrastructure import core_client, publisher
+from selection.infrastructure.repository import Application, Outbox, Receipt, db
+from shared.contracts import Json
+from shared.utils import now
 
 content = dict(
     title="Доклад",
@@ -54,11 +58,11 @@ Clients = tuple[TestClient, TestClient, dict[str, str]]
 def clients() -> Iterator[Clients]:
     with TestClient(core_api.app) as core, TestClient(api.app) as select_api:
         tokens = {
-            u: "Bearer "
-            + core.post("/core/login", json=dict(login=u, password="testing")).json()[
-                "token"
-            ]
-            for u in [
+            user_id: "Bearer "
+            + core.post(
+                "/core/login", json=dict(login=user_id, password="testing")
+            ).json()["token"]
+            for user_id in [
                 "anna",
                 "maria",
                 "oleg",
@@ -83,9 +87,9 @@ class Scenario:
         return {"Authorization": self.tokens[user]}
 
     def read(self, user: str = "anna", code: int = 200) -> Json:
-        r = self.selection.get(root + "/" + self.id, headers=self.headers(user))
-        assert r.status_code == code, r.text
-        return cast(Json, r.json())
+        response = self.selection.get(root + "/" + self.id, headers=self.headers(user))
+        assert response.status_code == code, response.text
+        return cast(Json, response.json())
 
     def cmd(
         self,
@@ -97,7 +101,7 @@ class Scenario:
         version: int | None = None,
     ) -> Json:
         path = root + ("/" + self.id + "/" + action if action else "")
-        r = self.selection.request(
+        response = self.selection.request(
             "PATCH" if action == "draft" else "POST",
             path,
             headers={
@@ -112,13 +116,15 @@ class Scenario:
                 "content": content if body is None else body,
             },
         )
-        assert r.status_code == (201 if not action and code == 200 else code), r.text
-        if r.is_success:
-            if self.id != r.json()["id"]:
+        assert response.status_code == (201 if not action and code == 200 else code), (
+            response.text
+        )
+        if response.is_success:
+            if self.id != response.json()["id"]:
                 self.version = 0
-            self.id = r.json()["id"]
-            self.version = max(self.version, r.json()["version"])
-        return cast(Json, r.json())
+            self.id = response.json()["id"]
+            self.version = max(self.version, response.json()["version"])
+        return cast(Json, response.json())
 
     def submit(self, **changes: object) -> str:
         self.cmd(body={**content, **changes})
@@ -140,9 +146,11 @@ class Scenario:
     def admin(
         self, action: str, body: Json | None = None, code: int = 200
     ) -> Json | list[Json]:
-        r = self.core.post(ops + "/" + action, json=body, headers=self.headers("pavel"))
-        assert r.status_code == code, r.text
-        return cast(Json | list[Json], r.json())
+        response = self.core.post(
+            ops + "/" + action, json=body, headers=self.headers("pavel")
+        )
+        assert response.status_code == code, response.text
+        return cast(Json | list[Json], response.json())
 
     def public(self) -> list[Json]:
         return list(self.core.get("/core/program/siberia").json()["talks"])
@@ -163,7 +171,7 @@ def scenario(clients: Clients, monkeypatch: pytest.MonkeyPatch) -> Scenario:
 
     def send(body: Json) -> httpx.Response:
         return core.post(
-            "/internal/v1/selection-events", json=body, headers=publisher.HEADERS
+            "/internal/v1/selection-events", json=body, headers=core_client.HEADERS
         )
 
     monkeypatch.setattr(publisher, "send", send)
@@ -190,96 +198,99 @@ def review(rid: str) -> Json:
 
 
 def test_draft_replay_and_withdraw(scenario: Scenario) -> None:
-    a = scenario
-    a.cmd(body={})
-    assert "title" in a.cmd("submit", code=422)["detail"]
-    a.read("maria", 403)
-    a.cmd("draft", body=content)
-    first = a.cmd("submit", key="submit-once")
-    assert a.cmd("submit", version=2, key="submit-once") == first
-    a.cmd("withdraw", key="submit-once", code=409)
-    a.cmd("withdraw", version=2, code=412)
-    a.evaluate()
-    a.cmd("withdraw")
-    assert not a.read("maria")["assignments"][0]["active"]
-    a.decide(code=409)
+    scenario.cmd(body={})
+    assert "title" in scenario.cmd("submit", code=422)["detail"]
+    scenario.read("maria", 403)
+    scenario.cmd("draft", body=content)
+    first = scenario.cmd("submit", key="submit-once")
+    assert scenario.cmd("submit", version=2, key="submit-once") == first
+    scenario.cmd("withdraw", key="submit-once", code=409)
+    scenario.cmd("withdraw", version=2, code=412)
+    scenario.evaluate()
+    scenario.cmd("withdraw")
+    assert not scenario.read("maria")["assignments"][0]["active"]
+    scenario.decide(code=409)
 
 
 def test_conflicts_private_data(scenario: Scenario, clients: Clients) -> None:
-    a = scenario
-    rid = a.submit(coauthors=["oleg"])
-    a.read("ivan", 403)
-    a.read("max", 403)
-    assert set(a.read("vera")) == {"id", "status", "editionId"}
-    _, s, t = clients
+    rid = scenario.submit(coauthors=["oleg"])
+    scenario.read("ivan", 403)
+    scenario.read("max", 403)
+    assert set(scenario.read("vera")) == {"id", "status", "editionId"}
+    _, selection_client, tokens = clients
     for user, status in [("anna", 200), ("oleg", 403), ("ivan", 403), ("maria", 200)]:
-        r = s.get(
-            f"{root}/{a.id}/revisions/{rid}/file", headers={"Authorization": t[user]}
+        response = selection_client.get(
+            f"{root}/{scenario.id}/revisions/{rid}/file",
+            headers={"Authorization": tokens[user]},
         )
-        assert r.status_code == status
-    a.cmd("assignments", "maria", {"reviewerId": "oleg"}, 403)
-    a.evaluate("lena")
-    a.cmd("recusals", "lena", {"reviewerId": "lena", "reason": "Коллега"})
-    a.cmd("reviews", "lena", review(rid), 403)
-    a.cmd("assignments", "maria", {"reviewerId": "lena"}, 403)
-    a.decide(code=409)
+        assert response.status_code == status
+    scenario.cmd("assignments", "maria", {"reviewerId": "oleg"}, 403)
+    scenario.evaluate("lena")
+    scenario.cmd("recusals", "lena", {"reviewerId": "lena", "reason": "Коллега"})
+    scenario.cmd("reviews", "lena", review(rid), 403)
+    scenario.cmd("assignments", "maria", {"reviewerId": "lena"}, 403)
+    scenario.decide(code=409)
 
 
 def test_revisions(scenario: Scenario) -> None:
-    a = scenario
-    rid = a.submit()
-    a.evaluate()
+    rid = scenario.submit()
+    scenario.evaluate()
 
     def revise(title: str) -> None:
-        a.cmd(
+        scenario.cmd(
             "revisions",
-            body=dict(baseVersion=a.version, content={**content, "title": title}),
+            body=dict(
+                baseVersion=scenario.version, content={**content, "title": title}
+            ),
         )
 
     revise("Версия 2")
-    a.cmd("reviews", "oleg", review(rid), 412)
-    a.decide(code=409)
-    a.admin(
+    scenario.cmd("reviews", "oleg", review(rid), 412)
+    scenario.decide(code=409)
+    scenario.admin(
         "deadline",
         dict(deadline=(now() - timedelta(seconds=10)).isoformat(), reason="Проверка"),
     )
-    a.cmd("withdraw", code=409)
+    scenario.cmd("withdraw", code=409)
     revise("Поздняя")
-    assert a.read()["content"]["title"] == "Версия 2"
-    a.cmd("reject", "maria")
+    assert scenario.read()["content"]["title"] == "Версия 2"
+    scenario.cmd("reject", "maria")
     revise("Поздняя 2")
-    a.cmd("approve", "maria")
-    assert a.read()["content"]["title"] == "Поздняя 2"
-    a.cmd("reviews", "oleg", review(a.read()["current"]))
-    a.decide("rejected")
-    a.cmd("participation", body={"result": "confirmed"}, code=409)
+    scenario.cmd("approve", "maria")
+    assert scenario.read()["content"]["title"] == "Поздняя 2"
+    scenario.cmd("reviews", "oleg", review(scenario.read()["current"]))
+    scenario.decide("rejected")
+    scenario.cmd("participation", body={"result": "confirmed"}, code=409)
 
 
 def test_end_to_end_and_delivery(
     scenario: Scenario, monkeypatch: pytest.MonkeyPatch, clients: Clients
 ) -> None:
-    a = scenario
-    rid = a.submit()
-    a.evaluate()
+    rid = scenario.submit()
+    scenario.evaluate()
     for audience, user, msg in [
         ("internal", "oleg", "Секрет ПК"),
         ("speaker", "maria", "Вопрос"),
         ("speaker", "anna", "Ответ"),
     ]:
-        a.cmd("messages", user, dict(revisionId=rid, audience=audience, text=msg))
-    a.decide()
-    owner = a.read()
-    assert "reviews" not in owner and [m["text"] for m in owner["messages"]] == [
+        scenario.cmd(
+            "messages", user, dict(revisionId=rid, audience=audience, text=msg)
+        )
+    scenario.decide()
+    owner = scenario.read()
+    assert "reviews" not in owner and [
+        message["text"] for message in owner["messages"]
+    ] == [
         "Вопрос",
         "Ответ",
     ]
     assert owner["decision"]["feedback"] == "Спасибо"
     with db() as session:
         events = [
-            e.body
-            for e in session.scalars(
+            outbox_entry.body
+            for outbox_entry in session.scalars(
                 select(Outbox)
-                .where(Outbox.application == a.id)
+                .where(Outbox.application == scenario.id)
                 .order_by(Outbox.sequence)
             )
         ]
@@ -287,122 +298,121 @@ def test_end_to_end_and_delivery(
     assert "Секрет ПК" not in str(events)
     assert publisher.send(events[0]).is_success
     assert publisher.send(events[0]).json()["duplicate"]
-    a.drain()
+    scenario.drain()
     slot = dict(slot=(now() + timedelta(days=20)).isoformat())
-    a.admin("slots/" + a.id, slot, 409)
-    a.cmd("participation", body={"result": "confirmed"})
-    a.drain()
-    a.admin("slots/" + a.id, slot)
-    assert not a.public()
-    public = a.admin("publish")
+    scenario.admin("slots/" + scenario.id, slot, 409)
+    scenario.cmd("participation", body={"result": "confirmed"})
+    scenario.drain()
+    scenario.admin("slots/" + scenario.id, slot)
+    assert not scenario.public()
+    public = scenario.admin("publish")
     assert isinstance(public, list)
     assert public[0]["title"] == "Доклад" and "секрет" not in str(public)
-    a.cmd("participation", body={"result": "declined"})
-    a.drain()
+    scenario.cmd("participation", body={"result": "declined"})
+    scenario.drain()
     with db() as session:
         confirmation = (
             session.scalars(
-                select(Outbox).where(Outbox.application == a.id, Outbox.sequence == 4)
+                select(Outbox).where(
+                    Outbox.application == scenario.id, Outbox.sequence == 4
+                )
             )
             .one()
             .body
         )
     assert publisher.send(confirmation).json()["duplicate"]
-    a.admin("slots/" + a.id, slot, 409)
-    assert a.public() == public and not a.admin("publish")
+    scenario.admin("slots/" + scenario.id, slot, 409)
+    assert scenario.public() == public and not scenario.admin("publish")
 
     def offline(_: Letter) -> None:
         raise OSError()
 
     monkeypatch.setattr(mailer, "send", offline)
-    with core_db() as s:
-        key = s.scalars(select(Letter.id)).first()
+    with core_db() as db_session:
+        key = db_session.scalars(select(Letter.id)).first()
         assert key
     mailer.deliver(key)
-    with core_db() as s:
-        letter = s.get(Letter, key)
+    with core_db() as db_session:
+        letter = db_session.get(Letter, key)
         assert letter is not None
         assert letter.attempts == 1
-    a.admin("letters/" + letter.id + "/retry")
+    scenario.admin("letters/" + letter.id + "/retry")
     monkeypatch.setattr(mailer, "send", lambda _: None)
     mailer.deliver(key)
-    with core_db() as s:
-        assert s.get_one(Letter, letter.id).sent
-    assert a.read()["status"] == "declined"
+    with core_db() as db_session:
+        assert db_session.get_one(Letter, letter.id).sent
+    assert scenario.read()["status"] == "declined"
 
 
 def test_outage_and_recovery(
     scenario: Scenario, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    a = scenario
-    a.submit()
+    scenario.submit()
     with monkeypatch.context() as mp:
 
         def offline(*args: object, **kwargs: object) -> None:
             raise httpx.ConnectError("offline")
 
         mp.setattr(httpx, "get", offline)
-        a.cmd("withdraw", code=503)
+        scenario.cmd("withdraw", code=503)
         mp.setattr(publisher, "send", offline)
         publisher.publish()
-    assert a.read()["status"] == "submitted"
-    assert a.read("maria")["outbox"][0]["error"]
-    with db.begin() as s:
-        s.execute(update(Outbox).values(due=now()))
+    assert scenario.read()["status"] == "submitted"
+    assert scenario.read("maria")["outbox"][0]["error"]
+    with db.begin() as db_session:
+        db_session.execute(update(Outbox).values(due=now()))
     publisher.publish()
-    assert a.read("maria")["outbox"][0]["sent"]
+    assert scenario.read("maria")["outbox"][0]["sent"]
 
 
 def test_conflicted_chair_and_review_validation(scenario: Scenario) -> None:
-    a = scenario
-    a.cmd(user="maria")
-    a.cmd("submit", "maria")
-    rid = a.read("maria")["current"]
+    scenario.cmd(user="maria")
+    scenario.cmd("submit", "maria")
+    rid = scenario.read("maria")["current"]
     assignment = {"reviewerId": "oleg"}
-    a.cmd("assignments", "maria", assignment, 403)
-    a.cmd("assignments", "daria", assignment)
+    scenario.cmd("assignments", "maria", assignment, 403)
+    scenario.cmd("assignments", "daria", assignment)
     for scores in [{"Польза": 4}, {**review(rid)["scores"], "Новизна": 0}]:
-        a.cmd("reviews", "oleg", {**review(rid), "scores": scores}, 422)
-    a.cmd("reviews", "oleg", review(rid))
-    a.cmd("reviews", "oleg", review(rid), 409)
+        scenario.cmd("reviews", "oleg", {**review(rid), "scores": scores}, 422)
+    scenario.cmd("reviews", "oleg", review(rid))
+    scenario.cmd("reviews", "oleg", review(rid), 409)
     decision = dict(result="accepted", revisionId=rid, feedback="Принято")
-    a.cmd("decisions", "maria", decision, 403)
-    assert "reviews" not in a.read("maria")
-    a.cmd("decisions", "daria", decision)
-    a.cmd("decisions", "daria", decision, 409)
+    scenario.cmd("decisions", "maria", decision, 403)
+    assert "reviews" not in scenario.read("maria")
+    scenario.cmd("decisions", "daria", decision)
+    scenario.cmd("decisions", "daria", decision, 409)
 
 
 def test_authorship_change(scenario: Scenario) -> None:
-    a = scenario
-    a.submit()
-    a.evaluate()
+    scenario.submit()
+    scenario.evaluate()
     for authors in [["oleg"], []]:
-        a.cmd(
+        scenario.cmd(
             "revisions",
-            body=dict(baseVersion=a.version, content={**content, "coauthors": authors}),
+            body=dict(
+                baseVersion=scenario.version, content={**content, "coauthors": authors}
+            ),
         )
-        a.read("oleg", 403)
-        a.cmd("assignments", "maria", {"reviewerId": "oleg"}, 403)
-        a.decide(code=409)
+        scenario.read("oleg", 403)
+        scenario.cmd("assignments", "maria", {"reviewerId": "oleg"}, 403)
+        scenario.decide(code=409)
 
 
 def test_deadline_and_receipts(scenario: Scenario) -> None:
-    a = scenario
-    a.cmd(body={"attachment": "я" * 33000}, code=422)
-    a.cmd(key="one")
-    a.cmd(body={"title": "Другая"}, key="one", code=409)
-    a.admin(
+    scenario.cmd(body={"attachment": "я" * 33000}, code=422)
+    scenario.cmd(key="one")
+    scenario.cmd(body={"title": "Другая"}, key="one", code=409)
+    scenario.admin(
         "deadline",
         dict(deadline=(now() - timedelta(seconds=5)).isoformat(), reason="Закрытие"),
     )
-    a.cmd("submit", code=409)
-    a.cmd(code=409)
-    assert a.read()["status"] == "draft"
+    scenario.cmd("submit", code=409)
+    scenario.cmd(code=409)
+    assert scenario.read()["status"] == "draft"
 
 
 def test_wire_contract(scenario: Scenario, clients: Clients) -> None:
-    a = scenario
-    a.submit()
+    scenario.submit()
     core, _, _ = clients
     with db() as session:
         event = session.scalars(select(Outbox)).one().body
@@ -423,35 +433,35 @@ def test_wire_contract(scenario: Scenario, clients: Clients) -> None:
 
 
 def test_program_replacement(scenario: Scenario) -> None:
-    a = scenario
-
     def confirm() -> str:
-        a.submit()
-        a.evaluate()
-        a.decide()
-        a.cmd("participation", body={"result": "confirmed"})
-        a.drain()
-        return a.id
+        scenario.submit()
+        scenario.evaluate()
+        scenario.decide()
+        scenario.cmd("participation", body={"result": "confirmed"})
+        scenario.drain()
+        return scenario.id
 
     first = confirm()
     start = now() + timedelta(days=10)
     slot = {"slot": start.isoformat()}
-    a.admin("slots/" + first, slot)
-    snapshot = a.admin("publish")
+    scenario.admin("slots/" + first, slot)
+    snapshot = scenario.admin("publish")
     other = confirm()
-    a.admin(
+    scenario.admin(
         "slots/" + other, {"slot": (start + timedelta(minutes=29)).isoformat()}, 409
     )
-    a.admin("slots/" + other, {"slot": (start + timedelta(minutes=30)).isoformat()})
-    a.id = first
-    a.version = a.read()["version"]
-    a.cmd("participation", body={"result": "declined"})
-    a.drain()
-    a.admin("slots/" + other, slot)
-    assert a.public() == snapshot
-    replacement = a.admin("publish")
+    scenario.admin(
+        "slots/" + other, {"slot": (start + timedelta(minutes=30)).isoformat()}
+    )
+    scenario.id = first
+    scenario.version = scenario.read()["version"]
+    scenario.cmd("participation", body={"result": "declined"})
+    scenario.drain()
+    scenario.admin("slots/" + other, slot)
+    assert scenario.public() == snapshot
+    replacement = scenario.admin("publish")
     assert isinstance(replacement, list)
-    assert [t["id"] for t in replacement] == [other]
+    assert [talk["id"] for talk in replacement] == [other]
 
 
 def test_speaker_registration_and_session(clients: Clients, scenario: Scenario) -> None:

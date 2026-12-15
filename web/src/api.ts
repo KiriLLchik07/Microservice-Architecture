@@ -125,8 +125,8 @@ export const fields: Record<string, string> = {
   reason: "Причина",
   text: "Сообщение",
 };
-export function date(t: string, zone: string) {
-  return new Date(t).toLocaleString("ru-RU", {
+export function date(timestamp: string, zone: string) {
+  return new Date(timestamp).toLocaleString("ru-RU", {
     day: "numeric",
     month: "long",
     hour: "2-digit",
@@ -144,12 +144,12 @@ export class Problem extends Error {
   }
 }
 const pending = new Map<string, string>();
-export async function api<T = unknown>(
+export async function api<Result = unknown>(
   path: string,
   body?: unknown,
   version?: number,
   method = body === undefined ? "GET" : "POST",
-): Promise<T> {
+): Promise<Result> {
   const headers: Record<string, string> = {};
   const token = sessionStorage.getItem("session");
   if (token) headers.Authorization = "Bearer " + token;
@@ -181,15 +181,15 @@ export async function api<T = unknown>(
     if (detail && typeof detail === "object") {
       const errors: Record<string, string> = Array.isArray(detail)
         ? Object.fromEntries(
-            detail.map((x) => [
-              x.loc.at(-1),
+            detail.map((issue) => [
+              issue.loc.at(-1),
               "Проверьте значение и длину поля",
             ]),
           )
         : detail;
       throw new Problem(
         Object.keys(errors)
-          .map((k) => fields[k] || k)
+          .map((field) => fields[field] || field)
           .join(", ") + " — проверьте поля",
         errors,
       );
@@ -198,16 +198,16 @@ export async function api<T = unknown>(
   }
   if (path.endsWith("/file")) {
     const url = URL.createObjectURL(await response.blob());
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "committee.txt";
-    a.click();
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "committee.txt";
+    link.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
-    return undefined as T;
+    return undefined as Result;
   }
   return response.json();
 }
 export type Run = (
-  f: () => Promise<unknown>,
+  action: () => Promise<unknown>,
   success?: string,
 ) => Promise<void>;

@@ -1,6 +1,6 @@
 [tool.mypy]
 python_version = "3.11"
-files = ["common.py", "core", "selection", "tests"]
+files = ["shared", "platform_storage", "mailer", "core", "selection", "tests"]
 strict = true
 show_error_codes = true
 
