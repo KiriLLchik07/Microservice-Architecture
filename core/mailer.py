@@ -11,6 +11,7 @@ from .storage import Letter, db
 
 
 def send(letter):
+    """Формирует письмо со ссылкой на кабинет и отправляет его через SMTP."""
     msg = EmailMessage()
     msg["From"] = "talks@conference.test"
     msg["To"] = letter.recipient + "@conference.test"
@@ -24,6 +25,7 @@ def send(letter):
 
 
 def deliver():
+    """Отправляет ожидающие письма и назначает время следующей попытки при сбое."""
     with db() as s:
         ids = s.scalars(
             select(Letter.id)

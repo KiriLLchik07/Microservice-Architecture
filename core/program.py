@@ -9,6 +9,7 @@ from .storage import Account, Talk
 
 
 def apply(s, t, event):
+    """Обновляет сведения о докладе при подтверждении участия или отказе."""
     if event.type == "ParticipationConfirmed":
         p = event.payload
         t.public = dict(
@@ -25,12 +26,14 @@ def apply(s, t, event):
 
 
 def plan(s, e):
+    """Возвращает доклады выпуска в порядке запланированного времени."""
     return s.scalars(
         select(Talk).where(Talk.edition == e.id).order_by(Talk.slot, Talk.id)
     ).all()
 
 
 def schedule(s, e, id, slot, actor):
+    """Назначает или освобождает время подтверждённого доклада и сохраняет историю изменения."""
     t = s.get(Talk, id)
     require(
         t and t.edition == e.id and t.status == "confirmed",
@@ -63,6 +66,7 @@ def schedule(s, e, id, slot, actor):
 
 
 def publish(s, e, actor):
+    """Публикует подтверждённые доклады со временем и ставит уведомления об изменениях в очередь."""
     snapshot = [
         {**t.public, "slot": t.slot}
         for t in plan(s, e)

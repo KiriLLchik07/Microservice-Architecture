@@ -23,6 +23,7 @@ Key = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=12
 
 
 def context(edition, auth):
+    """Получает из ядра права пользователя и условия подачи заявок на выпуск."""
     require(re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", edition), "Неверный код выпуска", 422)
     try:
         r = httpx.get(
@@ -41,12 +42,14 @@ def context(edition, auth):
 
 
 def load(s, id, lock=False):
+    """Загружает заявку и при необходимости блокирует её строку до конца транзакции."""
     row = s.get(Application, id, with_for_update=lock)
     require(row is not None, "Заявка не найдена", 404)
     return row
 
 
 def snapshot(row):
+    """Собирает состояние заявки и данные её записи в один словарь."""
     return dict(
         **row.state,
         id=row.id,
@@ -58,6 +61,7 @@ def snapshot(row):
 
 @app.get(root)
 def listing(editionId: str, authorization: Auth):
+    """Возвращает список доступных пользователю заявок выпуска."""
     c = context(editionId, authorization)
     with db() as s:
         rows = s.scalars(
@@ -70,6 +74,7 @@ def listing(editionId: str, authorization: Auth):
 
 @app.get(item)
 def read(id: str, authorization: Auth, response: Response):
+    """Возвращает данные заявки с учётом прав пользователя."""
     with db() as s:
         row = load(s, id)
         c = context(row.edition, authorization)
@@ -94,6 +99,7 @@ def read(id: str, authorization: Auth, response: Response):
 
 @app.get(item + "/revisions/{revisionId}/file")
 def download(id: str, revisionId: str, authorization: Auth):
+    """Возвращает текстовое вложение указанной редакции после проверки доступа."""
     with db() as s:
         row = load(s, id)
         c = context(row.edition, authorization)
@@ -116,11 +122,13 @@ def download(id: str, revisionId: str, authorization: Auth):
 
 
 def apply(id, auth, key, match, action, data, handler):
+    """Выполняет команду и сохраняет изменения, результат и исходящее событие в одной транзакции."""
     fingerprint = hashlib.sha256(
         json.dumps([id, action, match, data], sort_keys=True).encode()
     ).hexdigest()
 
     def replay(receipt):
+        """Проверяет совпадение повторного запроса и возвращает сохранённый результат."""
         require(
             receipt.fingerprint == fingerprint,
             "Ключ уже использован для другой команды",
@@ -190,10 +198,12 @@ def apply(id, auth, key, match, action, data, handler):
 
 @app.post(root, status_code=201)
 def create(body: sub.Create, authorization: Auth, key: Key):
+    """Создаёт черновик заявки для указанного выпуска."""
     return apply(None, authorization, key, None, "create", body.model_dump(), None)
 
 
 def register(action, model, handler):
+    """Регистрирует HTTP-маршрут для команды изменения заявки."""
     def command(
         id: str,
         authorization: Auth,
@@ -201,6 +211,7 @@ def register(action, model, handler):
         body: model = Body(...),
         if_match: str = Header(),
     ):
+        """Проверяет тело запроса и передаёт команду на выполнение."""
         data = body.model_dump(exclude_unset=action == "draft")
         return apply(id, authorization, key, if_match, action, data, handler)
 

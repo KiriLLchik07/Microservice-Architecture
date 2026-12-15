@@ -11,4 +11,5 @@ subjects = {
 
 
 def notify(s, edition, user, subject):
+    """Добавляет письмо для пользователя в очередь уведомлений выпуска."""
     s.add(Letter(edition=edition, recipient=user, subject=subject))

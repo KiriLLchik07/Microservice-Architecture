@@ -9,10 +9,12 @@ db = database("SELECTION_DB")
 
 
 class Base(DeclarativeBase):
+    """Объединяет ORM-модели базы сервиса заявок."""
     pass
 
 
 class Application(Base):
+    """Хранит состояние заявки, её версию и номер последнего исходящего события."""
     __tablename__ = "applications"
     id: Mapped[str] = mapped_column(primary_key=True, default=uid)
     edition: Mapped[str] = mapped_column(index=True)
@@ -26,6 +28,7 @@ class Application(Base):
 
 
 class Receipt(Base):
+    """Хранит результат команды для безопасной обработки повторного запроса."""
     __tablename__ = "command_receipts"
     actor: Mapped[str] = mapped_column(primary_key=True)
     key: Mapped[str] = mapped_column(primary_key=True)
@@ -34,6 +37,7 @@ class Receipt(Base):
 
 
 class Outbox(Base):
+    """Хранит исходящее событие, порядок его отправки и состояние доставки."""
     __tablename__ = "outbox"
     __table_args__ = (UniqueConstraint("application", "sequence"),)
     id: Mapped[str] = mapped_column(primary_key=True)

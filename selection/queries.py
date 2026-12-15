@@ -3,6 +3,7 @@ from .submissions import current, staff
 
 
 def access(a, c):
+    """Определяет, в каком качестве пользователь может просматривать заявку."""
     if a["owner"] == c.user and "speaker" in c.roles:
         return "owner"
     if a["status"] != "draft":
@@ -14,6 +15,7 @@ def access(a, c):
 
 
 def present(a, c, brief=False):
+    """Формирует краткое или подробное представление заявки с учётом прав."""
     role = access(a, c)
     if not role:
         return None
@@ -26,6 +28,7 @@ def present(a, c, brief=False):
         return d
 
     def clean(content):
+        """Убирает содержимое вложения и добавляет признак его наличия."""
         return {k: v for k, v in content.items() if k != "attachment"} | {
             "hasFile": bool(content["attachment"])
         }

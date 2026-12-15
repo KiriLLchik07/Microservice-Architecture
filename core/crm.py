@@ -6,6 +6,7 @@ from .storage import Account, Edition, Inbox, Talk
 
 
 def consume(s, event):
+    """Проверяет порядок событий, применяет событие к докладу и фиксирует его обработку."""
     # A short lock per edition also serializes publication with slot release.
     edition = s.get(Edition, event.editionId, with_for_update=True)
     require(edition, "Нет такого выпуска", 404)

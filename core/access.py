@@ -13,14 +13,17 @@ from .storage import Account, Edition, Session, db
 
 
 def aware(dt):
+    """Добавляет часовой пояс UTC к дате без часового пояса."""
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def password(value, salt):
+    """Вычисляет хеш пароля с солью."""
     return hashlib.pbkdf2_hmac("sha256", value.encode(), salt.encode(), 600000).hex()
 
 
 def seed():
+    """Создаёт демонстрационные выпуски и учётные записи."""
     with db.begin() as s:
         for key, name, days in [
             ("siberia", "Сибирь · 2027", 30),
@@ -65,10 +68,12 @@ def seed():
 
 
 def digest(token):
+    """Вычисляет хеш токена сессии для поиска в базе."""
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def login(s, user, pwd):
+    """Проверяет учётные данные и создаёт токен сессии."""
     a = s.get(Account, user)
     salt, expected = a.password.split(".") if a else ("unknown", "-")
     require(
@@ -82,6 +87,7 @@ def login(s, user, pwd):
 
 
 def identity(authorization: str = Depends(bearer)):
+    """Находит пользователя по действующему токену сессии."""
     with db() as s:
         session = s.get(Session, digest(authorization.removeprefix("Bearer ")))
         require(
@@ -95,6 +101,7 @@ def identity(authorization: str = Depends(bearer)):
 
 
 def machine(x_service_token: str = Header(default="")):
+    """Проверяет служебный токен входящего запроса."""
     require(
         hmac.compare_digest(x_service_token, os.environ["SERVICE_TOKEN"]),
         "Нет доступа к служебному API",
@@ -102,6 +109,7 @@ def machine(x_service_token: str = Header(default="")):
 
 
 def edition(s, id, actor, role=None, lock=False):
+    """Находит выпуск, проверяет права пользователя и при необходимости блокирует запись."""
     roles = actor.roles.get(id, [])
     require(roles and (role is None or role in roles))
     e = s.get(Edition, id, with_for_update=lock)
@@ -110,9 +118,11 @@ def edition(s, id, actor, role=None, lock=False):
 
 
 def context(s, e, a):
+    """Формирует контекст пользователя с ролями, сроком приёма и критериями выпуска."""
     people = s.scalars(select(Account)).all()
 
     def members(role):
+        """Возвращает идентификаторы и имена участников выпуска с указанной ролью."""
         return {p.id: p.name for p in people if role in p.roles.get(e.id, [])}
 
     return Context(

@@ -9,12 +9,14 @@ from .submissions import in_review, staff
 
 
 class Message(Schema):
+    """Описывает сообщение по версии заявки и задаёт его аудиторию."""
     revisionId: str
     audience: Literal["internal", "speaker"]
     text: str = Field(min_length=1, max_length=3000)
 
 
 def post(a, c, data):
+    """Публикует сообщение и формирует событие, если вопрос адресован спикеру."""
     in_review(a)
     speaker = c.user == a["owner"] and "speaker" in c.roles
     require(

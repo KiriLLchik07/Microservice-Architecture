@@ -8,6 +8,7 @@ from common import Schema, now, require, uid
 
 
 class Content(Schema):
+    """Описывает содержание заявки, соавторов и вложение."""
     title: str = Field("", max_length=180)
     abstract: str = Field("", max_length=6000)
     audience: str = Field("", max_length=800)
@@ -25,32 +26,38 @@ class Content(Schema):
     @field_validator("attachment")
     @classmethod
     def text_file(cls, value):
+        """Проверяет размер и содержимое текстового вложения."""
         if len(value.encode()) > 65536 or "\x00" in value:
             raise ValueError("Нужен текстовый файл до 64 КиБ")
         return value
 
 
 class Create(Schema):
+    """Описывает запрос на создание черновика для выпуска."""
     editionId: str
     content: Content = Field(default_factory=Content)
 
 
 class Revision(Schema):
+    """Описывает новую редакцию и указывает версию, на которой она основана."""
     baseVersion: int
     content: Content
 
 
 class Decision(Schema):
+    """Описывает решение программного комитета по версии заявки."""
     revisionId: str
     result: Literal["accepted", "rejected"]
     feedback: str = Field(min_length=1, max_length=3000)
 
 
 class Participation(Schema):
+    """Описывает подтверждение участия или отказ спикера."""
     result: Literal["confirmed", "declined"]
 
 
 def new_state(content):
+    """Создаёт начальное состояние заявки."""
     return dict(
         status="draft",
         draft=content,
@@ -67,12 +74,14 @@ def new_state(content):
 
 
 def current(a):
+    """Возвращает содержание действующей редакции или черновика."""
     return next(
         (r["content"] for r in a["revisions"] if r["id"] == a["current"]), a["draft"]
     )
 
 
 def authors(a):
+    """Определяет авторов по владельцу, черновику и всем редакциям заявки."""
     # Previous authors cannot obtain committee access by editing a revision.
     return {
         a["owner"],
@@ -82,18 +91,22 @@ def authors(a):
 
 
 def owner(a, c):
+    """Проверяет, что действие выполняет владелец заявки с ролью спикера."""
     require(c.user == a["owner"] and "speaker" in c.roles)
 
 
 def staff(a, c, role):
+    """Проверяет роль пользователя и отсутствие конфликта интересов."""
     return role in c.roles and c.user not in authors(a) and c.user not in a["conflicts"]
 
 
 def in_review(a):
+    """Проверяет, что заявка находится на рассмотрении."""
     require(a["status"] == "submitted", "Заявка не находится на рассмотрении", 409)
 
 
 def validate(content, c):
+    """Проверяет обязательные поля заявки и допустимость списка соавторов."""
     required = [
         "title",
         "abstract",
@@ -111,6 +124,7 @@ def validate(content, c):
 
 
 def add_revision(a, c, content, late=False):
+    """Добавляет редакцию заявки и определяет, требуется ли её согласование."""
     validate(content, c)
     rid = uid()
     a["revisions"].append(
@@ -131,6 +145,7 @@ def add_revision(a, c, content, late=False):
 
 
 def submit(a, c, _):
+    """Подаёт черновик на рассмотрение до окончания приёма заявок."""
     owner(a, c)
     require(a["status"] == "draft", "Заявка уже подана", 409)
     require(now() < c.deadline, "Приём заявок завершён", 409)
@@ -140,12 +155,14 @@ def submit(a, c, _):
 
 
 def edit_draft(a, c, data):
+    """Обновляет переданные поля черновика."""
     owner(a, c)
     require(a["status"] == "draft", "Редактируйте через новую версию", 409)
     a["draft"].update(data)
 
 
 def revise(a, c, data):
+    """Добавляет правку к поданной заявке и учитывает срок приёма."""
     owner(a, c)
     in_review(a)
     require(not a["pending"], "Предложение уже ожидает рассмотрения", 409)
@@ -154,6 +171,7 @@ def revise(a, c, data):
 
 
 def moderate(a, c, action):
+    """Одобряет или отклоняет редакцию, ожидающую согласования."""
     require(staff(a, c, "chair"))
     in_review(a)
     require(a["pending"], "Нет предложенной версии", 409)
@@ -166,11 +184,13 @@ def moderate(a, c, action):
 
 
 def close_assignments(a):
+    """Закрывает назначения рецензентов по заявке."""
     for m in a["assignments"]:
         m["active"] = False
 
 
 def withdraw(a, c, _):
+    """Отзывает поданную заявку до дедлайна и закрывает назначения."""
     owner(a, c)
     in_review(a)
     require(now() < c.deadline, "После дедлайна обратитесь в ПК", 409)
@@ -180,6 +200,7 @@ def withdraw(a, c, _):
 
 
 def decide(a, c, data):
+    """Фиксирует решение комитета при наличии рецензии на актуальную редакцию."""
     require(staff(a, c, "chair"))
     in_review(a)
     require(not a["pending"], "Сначала рассмотрите правку", 409)
@@ -206,6 +227,7 @@ def decide(a, c, data):
 
 
 def participate(a, c, data):
+    """Подтверждает участие спикера или фиксирует его отказ."""
     owner(a, c)
     yes = data["result"] == "confirmed"
     require(
