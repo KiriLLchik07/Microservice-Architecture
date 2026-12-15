@@ -10,6 +10,7 @@ from .storage import Account, Edition, db
 
 
 def seed() -> None:
+    """Создаёт демонстрационные выпуски и учётные записи."""
     with db.begin() as s:
         for key, name, days in [
             ("siberia", "Сибирь · 2027", 30),

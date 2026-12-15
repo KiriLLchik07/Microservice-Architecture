@@ -16,11 +16,14 @@ router = APIRouter(tags=["Программа и подготовка"])
 
 
 class Slot(Schema):
+    """Описывает время выступления или снятие доклада с расписания."""
+
     slot: AwareDatetime | None
 
 
 @router.get("/core/program/{editionId}")
 def public(editionId: str) -> Json:
+    """Возвращает опубликованную программу выпуска."""
     with db() as s:
         e = s.get(Edition, editionId)
         e = required(e, "Нет выпуска", 404)
@@ -29,6 +32,7 @@ def public(editionId: str) -> Json:
 
 @router.get("/core/editions/{editionId}/operations")
 def operations(editionId: str, user: Actor) -> Json:
+    """Возвращает рабочий план и состояние писем организатору или координатору."""
     with db() as s:
         e = access.edition(s, editionId, user)
         require(set(user.roles[editionId]) & {"organizer", "coordinator"})
@@ -60,6 +64,7 @@ def operations(editionId: str, user: Actor) -> Json:
 
 @router.post("/core/editions/{editionId}/slots/{id}")
 def slots(editionId: str, id: str, body: Slot, user: Actor) -> dict[str, bool]:
+    """Назначает или освобождает время выступления по запросу организатора."""
     with db.begin() as s:
         e = access.edition(s, editionId, user, "organizer", True)
         program.schedule(
@@ -74,6 +79,7 @@ def slots(editionId: str, id: str, body: Slot, user: Actor) -> dict[str, bool]:
 
 @router.post("/core/editions/{editionId}/publish")
 def publish(editionId: str, user: Actor) -> list[Json]:
+    """Публикует рабочую программу и возвращает её публичную версию."""
     with db.begin() as s:
         e = access.edition(s, editionId, user, "organizer", True)
         program.publish(s, e, user.id)
@@ -82,6 +88,7 @@ def publish(editionId: str, user: Actor) -> list[Json]:
 
 @router.post("/core/editions/{editionId}/letters/{id}/retry")
 def retry(editionId: str, id: str, user: Actor) -> dict[str, bool]:
+    """Ставит неотправленное письмо в очередь на ближайшую попытку доставки."""
     with db.begin() as s:
         access.edition(s, editionId, user, "organizer")
         letter = s.get(Letter, id, with_for_update=True)

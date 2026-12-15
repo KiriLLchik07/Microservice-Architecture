@@ -11,6 +11,7 @@ from .storage import Account, Edition, Talk
 
 
 def apply(s: Session, t: Talk, event: Event) -> None:
+    """Обновляет сведения о докладе при подтверждении участия или отказе."""
     if event.type == "ParticipationConfirmed":
         p = event.payload
         t.public = dict(
@@ -27,12 +28,14 @@ def apply(s: Session, t: Talk, event: Event) -> None:
 
 
 def plan(s: Session, e: Edition) -> Sequence[Talk]:
+    """Возвращает доклады выпуска в порядке запланированного времени."""
     return s.scalars(
         select(Talk).where(Talk.edition == e.id).order_by(Talk.slot, Talk.id)
     ).all()
 
 
 def schedule(s: Session, e: Edition, id: str, slot: str | None, actor: str) -> None:
+    """Назначает или освобождает время подтверждённого доклада и сохраняет историю изменения."""
     t = required(s.get(Talk, id), "Доклад не подтверждён", 409)
     require(
         t.edition == e.id and t.status == "confirmed",
@@ -65,6 +68,7 @@ def schedule(s: Session, e: Edition, id: str, slot: str | None, actor: str) -> N
 
 
 def publish(s: Session, e: Edition, actor: str) -> None:
+    """Публикует подтверждённые доклады со временем и ставит уведомления об изменениях в очередь."""
     snapshot = [
         {**t.public, "slot": t.slot}
         for t in plan(s, e)

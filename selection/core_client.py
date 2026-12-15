@@ -11,6 +11,7 @@ from . import publisher
 
 
 def context(edition: str, auth: str) -> Context:
+    """Получает из ядра права пользователя и условия подачи заявок на выпуск."""
     require(re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", edition), "Неверный код выпуска", 422)
     try:
         r = httpx.get(

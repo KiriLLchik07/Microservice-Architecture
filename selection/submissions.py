@@ -10,6 +10,8 @@ from .state import Snapshot, State, Version
 
 
 class Content(Schema):
+    """Описывает содержание заявки, соавторов и вложение."""
+
     title: str = Field(default="", max_length=180)
     abstract: str = Field(default="", max_length=6000)
     audience: str = Field(default="", max_length=800)
@@ -29,32 +31,42 @@ class Content(Schema):
     @field_validator("attachment")
     @classmethod
     def text_file(cls, value: str) -> str:
+        """Проверяет размер и содержимое текстового вложения."""
         if len(value.encode()) > 65536 or "\x00" in value:
             raise ValueError("Нужен текстовый файл до 64 КиБ")
         return value
 
 
 class Create(Schema):
+    """Описывает запрос на создание черновика для выпуска."""
+
     editionId: str
     content: Content = Field(default_factory=Content)
 
 
 class Revision(Schema):
+    """Описывает новую редакцию и указывает версию, на которой она основана."""
+
     baseVersion: int
     content: Content
 
 
 class Decision(Schema):
+    """Описывает решение программного комитета по версии заявки."""
+
     revisionId: str
     result: Literal["accepted", "rejected"]
     feedback: str = Field(min_length=1, max_length=3000)
 
 
 class Participation(Schema):
+    """Описывает подтверждение участия или отказ спикера."""
+
     result: Literal["confirmed", "declined"]
 
 
 def new_state(content: Json) -> State:
+    """Создаёт начальное состояние заявки."""
     return State(
         status="draft",
         draft=content,
@@ -71,6 +83,7 @@ def new_state(content: Json) -> State:
 
 
 def current(a: Snapshot) -> Json:
+    """Возвращает содержание действующей редакции или черновика."""
     return next(
         (r["content"] for r in a["revisions"] if r["id"] == a["current"]), a["draft"]
     )
@@ -78,6 +91,7 @@ def current(a: Snapshot) -> Json:
 
 def authors(a: Snapshot) -> set[str]:
     # Previous authors cannot obtain committee access by editing a revision.
+    """Определяет авторов по владельцу, черновику и всем редакциям заявки."""
     return {
         a["owner"],
         *a["draft"]["coauthors"],
@@ -86,18 +100,22 @@ def authors(a: Snapshot) -> set[str]:
 
 
 def owner(a: Snapshot, c: Context) -> None:
+    """Проверяет, что действие выполняет владелец заявки с ролью спикера."""
     require(c.user == a["owner"] and "speaker" in c.roles)
 
 
 def staff(a: Snapshot, c: Context, role: str) -> bool:
+    """Проверяет роль пользователя и отсутствие конфликта интересов."""
     return role in c.roles and c.user not in authors(a) and c.user not in a["conflicts"]
 
 
 def in_review(a: Snapshot) -> None:
+    """Проверяет, что заявка находится на рассмотрении."""
     require(a["status"] == "submitted", "Заявка не находится на рассмотрении", 409)
 
 
 def validate(content: Json, c: Context) -> None:
+    """Проверяет обязательные поля заявки и допустимость списка соавторов."""
     required = [
         "title",
         "abstract",
@@ -115,6 +133,7 @@ def validate(content: Json, c: Context) -> None:
 
 
 def add_revision(a: Snapshot, c: Context, content: Json, late: bool = False) -> None:
+    """Добавляет редакцию заявки и определяет, требуется ли её согласование."""
     validate(content, c)
     rid = uid()
     a["revisions"].append(
@@ -135,6 +154,7 @@ def add_revision(a: Snapshot, c: Context, content: Json, late: bool = False) -> 
 
 
 def submit(a: Snapshot, c: Context, _: Schema) -> EventKind:
+    """Подаёт черновик на рассмотрение до окончания приёма заявок."""
     owner(a, c)
     require(a["status"] == "draft", "Заявка уже подана", 409)
     require(now() < c.deadline, "Приём заявок завершён", 409)
@@ -144,12 +164,14 @@ def submit(a: Snapshot, c: Context, _: Schema) -> EventKind:
 
 
 def edit_draft(a: Snapshot, c: Context, data: Content) -> None:
+    """Обновляет переданные поля черновика."""
     owner(a, c)
     require(a["status"] == "draft", "Редактируйте через новую версию", 409)
     a["draft"].update(data.model_dump(exclude_unset=True))
 
 
 def revise(a: Snapshot, c: Context, data: Revision) -> None:
+    """Добавляет правку к поданной заявке и учитывает срок приёма."""
     owner(a, c)
     in_review(a)
     require(not a["pending"], "Предложение уже ожидает рассмотрения", 409)
@@ -158,6 +180,7 @@ def revise(a: Snapshot, c: Context, data: Revision) -> None:
 
 
 def moderate(a: Snapshot, c: Context, action: Literal["approve", "reject"]) -> None:
+    """Одобряет или отклоняет редакцию, ожидающую согласования."""
     require(staff(a, c, "chair"))
     in_review(a)
     require(a["pending"], "Нет предложенной версии", 409)
@@ -170,11 +193,13 @@ def moderate(a: Snapshot, c: Context, action: Literal["approve", "reject"]) -> N
 
 
 def close_assignments(a: Snapshot) -> None:
+    """Закрывает назначения рецензентов по заявке."""
     for m in a["assignments"]:
         m["active"] = False
 
 
 def withdraw(a: Snapshot, c: Context, _: Schema) -> EventKind:
+    """Отзывает поданную заявку до дедлайна и закрывает назначения."""
     owner(a, c)
     in_review(a)
     require(now() < c.deadline, "После дедлайна обратитесь в ПК", 409)
@@ -184,6 +209,7 @@ def withdraw(a: Snapshot, c: Context, _: Schema) -> EventKind:
 
 
 def decide(a: Snapshot, c: Context, data: Decision) -> EventKind:
+    """Фиксирует решение комитета при наличии рецензии на актуальную редакцию."""
     require(staff(a, c, "chair"))
     in_review(a)
     require(not a["pending"], "Сначала рассмотрите правку", 409)
@@ -210,6 +236,7 @@ def decide(a: Snapshot, c: Context, data: Decision) -> EventKind:
 
 
 def participate(a: Snapshot, c: Context, data: Participation) -> EventKind:
+    """Подтверждает участие спикера или фиксирует его отказ."""
     owner(a, c)
     yes = data.result == "confirmed"
     require(

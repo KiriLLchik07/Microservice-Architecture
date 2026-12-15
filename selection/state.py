@@ -6,6 +6,8 @@ from common import Json
 
 
 class Version(TypedDict):
+    """Описывает редакцию заявки и статус согласования."""
+
     id: str
     content: Json
     at: str
@@ -14,6 +16,8 @@ class Version(TypedDict):
 
 
 class AssignmentRecord(TypedDict):
+    """Хранит назначение рецензента и сведения об отводе."""
+
     user: str
     active: bool
     by: str
@@ -23,6 +27,8 @@ class AssignmentRecord(TypedDict):
 
 
 class ReviewRecord(TypedDict):
+    """Связывает оценки и обоснование с редакцией заявки и версией критериев."""
+
     user: str
     at: str
     criteriaVersion: int
@@ -32,6 +38,8 @@ class ReviewRecord(TypedDict):
 
 
 class MessageRecord(TypedDict):
+    """Описывает автора, адресатов и текст сообщения по редакции заявки."""
+
     by: str
     at: str
     fromSpeaker: bool
@@ -41,6 +49,8 @@ class MessageRecord(TypedDict):
 
 
 class State(TypedDict):
+    """Описывает состояние заявки в JSON-поле её записи."""
+
     status: Literal[
         "draft",
         "submitted",
@@ -63,6 +73,8 @@ class State(TypedDict):
 
 
 class Snapshot(State):
+    """Дополняет состояние заявки метаданными из базы."""
+
     id: str
     version: int
     owner: str

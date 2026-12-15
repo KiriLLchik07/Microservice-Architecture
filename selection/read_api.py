@@ -15,6 +15,7 @@ router = APIRouter(tags=["Просмотр заявок"])
 
 @router.get(root)
 def listing(editionId: str, authorization: Auth) -> list[Json]:
+    """Возвращает список доступных пользователю заявок выпуска."""
     c = context(editionId, authorization)
     with db() as s:
         rows = s.scalars(
@@ -27,6 +28,7 @@ def listing(editionId: str, authorization: Auth) -> list[Json]:
 
 @router.get(item)
 def read(id: str, authorization: Auth, response: Response) -> Json:
+    """Возвращает данные заявки с учётом прав пользователя."""
     with db() as s:
         row = load(s, id)
         c = context(row.edition, authorization)
@@ -51,6 +53,7 @@ def read(id: str, authorization: Auth, response: Response) -> Json:
 
 @router.get(item + "/revisions/{revisionId}/file")
 def download(id: str, revisionId: str, authorization: Auth) -> Response:
+    """Возвращает текстовое вложение указанной редакции после проверки доступа."""
     with db() as s:
         row = load(s, id)
         c = context(row.edition, authorization)

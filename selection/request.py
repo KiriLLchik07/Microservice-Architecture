@@ -20,9 +20,12 @@ Body = TypeVar("Body", bound=Schema)
 
 
 class Command:
+    """Связывает команду изменения заявки с параметрами HTTP-запроса."""
+
     def __init__(
         self, id: str, authorization: Auth, key: Key, if_match: str = Header()
     ) -> None:
+        """Запоминает идентификатор заявки, авторизацию, ключ повтора и ожидаемую версию."""
         self.id = id
         self.auth = authorization
         self.key = key
@@ -34,6 +37,7 @@ class Command:
         body: Body,
         handler: Callable[[Snapshot, Context, Body], EventKind | None],
     ) -> Json:
+        """Передаёт проверенное тело запроса и его обработчик на выполнение в транзакции."""
         return apply(
             self.id,
             self.auth,

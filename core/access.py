@@ -15,23 +15,28 @@ from .storage import Account, Edition, Session, db
 
 
 def aware(dt: datetime) -> datetime:
+    """Добавляет часовой пояс UTC к дате без часового пояса."""
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def password(value: str, salt: str) -> str:
+    """Вычисляет хеш пароля с солью."""
     return hashlib.pbkdf2_hmac("sha256", value.encode(), salt.encode(), 600000).hex()
 
 
 def password_hash(value: str) -> str:
+    """Генерирует соль и возвращает её вместе с хешем пароля."""
     salt = secrets.token_hex(16)
     return salt + "." + password(value, salt)
 
 
 def digest(token: str) -> str:
+    """Вычисляет хеш токена сессии для поиска в базе."""
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def login(s: DBSession, user: str, pwd: str) -> str:
+    """Проверяет учётные данные и создаёт токен сессии."""
     a = s.get(Account, user)
     salt, expected = a.password.split(".") if a else ("unknown", "-")
     require(
@@ -43,12 +48,14 @@ def login(s: DBSession, user: str, pwd: str) -> str:
 
 
 def issue_session(s: DBSession, user: str) -> str:
+    """Создаёт сессию на 12 часов и возвращает её токен."""
     token = secrets.token_urlsafe(32)
     s.add(Session(digest=digest(token), user=user, expires=now() + timedelta(hours=12)))
     return token
 
 
 def identity(authorization: str = Depends(bearer)) -> Account:
+    """Находит пользователя по действующему токену сессии."""
     with db() as s:
         session = required(
             s.get(Session, digest(authorization.removeprefix("Bearer "))),
@@ -67,6 +74,7 @@ Actor = Annotated[Account, Depends(identity)]
 
 
 def machine(x_service_token: str = Header(default="")) -> None:
+    """Проверяет служебный токен входящего запроса."""
     require(
         hmac.compare_digest(x_service_token, os.environ["SERVICE_TOKEN"]),
         "Нет доступа к служебному API",
@@ -76,6 +84,7 @@ def machine(x_service_token: str = Header(default="")) -> None:
 def edition(
     s: DBSession, id: str, actor: Account, role: str | None = None, lock: bool = False
 ) -> Edition:
+    """Находит выпуск, проверяет права пользователя и при необходимости блокирует запись."""
     roles = actor.roles.get(id, [])
     require(roles and (role is None or role in roles))
     e = s.get(Edition, id, with_for_update=lock)
@@ -83,9 +92,11 @@ def edition(
 
 
 def context(s: DBSession, e: Edition, a: Account) -> Context:
+    """Формирует контекст пользователя с ролями, сроком приёма и критериями выпуска."""
     people = s.scalars(select(Account)).all()
 
     def members(role: str) -> dict[str, str]:
+        """Возвращает идентификаторы и имена участников выпуска с указанной ролью."""
         return {p.id: p.name for p in people if role in p.roles.get(e.id, [])}
 
     return Context(

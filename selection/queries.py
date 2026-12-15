@@ -6,6 +6,7 @@ from .submissions import current, staff
 
 
 def access(a: Snapshot, c: Context) -> str | None:
+    """Определяет, в каком качестве пользователь может просматривать заявку."""
     if a["owner"] == c.user and "speaker" in c.roles:
         return "owner"
     if a["status"] != "draft":
@@ -17,6 +18,7 @@ def access(a: Snapshot, c: Context) -> str | None:
 
 
 def present(a: Snapshot, c: Context, brief: bool = False) -> Json | None:
+    """Формирует краткое или подробное представление заявки с учётом прав."""
     role = access(a, c)
     if not role:
         return None
@@ -34,6 +36,7 @@ def present(a: Snapshot, c: Context, brief: bool = False) -> Json | None:
         return d
 
     def clean(content: Json) -> Json:
+        """Убирает содержимое вложения и добавляет признак его наличия."""
         return {k: v for k, v in content.items() if k != "attachment"} | {
             "hasFile": bool(content["attachment"])
         }

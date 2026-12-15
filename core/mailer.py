@@ -18,6 +18,7 @@ from .storage import Letter, db
 
 
 def send(letter: Letter) -> None:
+    """Формирует письмо со ссылкой на кабинет и отправляет его через SMTP."""
     msg = EmailMessage()
     msg["From"] = "talks@conference.test"
     msg["To"] = letter.recipient + "@conference.test"
@@ -31,6 +32,7 @@ def send(letter: Letter) -> None:
 
 
 def deliver(key: str) -> None:
+    """Отправляет готовое письмо по идентификатору и назначает время следующей попытки при сбое."""
     with db.begin() as s:
         letter = s.scalar(
             select(Letter)
@@ -52,6 +54,7 @@ def deliver(key: str) -> None:
 
 
 def run() -> None:
+    """Ожидает задания из Redis и возобновляет обработку после сбоя соединения."""
     while True:
         try:
             key = mail_queue.pull()

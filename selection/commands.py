@@ -25,12 +25,14 @@ def apply(
     body: Schema,
     handler: Callable[[Snapshot, Context], EventKind | None] | None,
 ) -> Json:
+    """Выполняет команду и сохраняет изменения, результат и исходящее событие в одной транзакции."""
     data = body.model_dump(exclude_unset=action == "draft")
     fingerprint = hashlib.sha256(
         json.dumps([id, action, match, data], sort_keys=True).encode()
     ).hexdigest()
 
     def replay(receipt: Receipt) -> Json:
+        """Проверяет совпадение повторного запроса и возвращает сохранённый результат."""
         require(
             receipt.fingerprint == fingerprint,
             "Ключ уже использован для другой команды",

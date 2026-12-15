@@ -11,10 +11,14 @@ db = database("SELECTION_DB")
 
 
 class Base(DeclarativeBase):
+    """Объединяет ORM-модели базы сервиса заявок."""
+
     pass
 
 
 class Application(Base):
+    """Хранит состояние заявки, её версию и номер последнего исходящего события."""
+
     __tablename__ = "applications"
     id: Mapped[str] = mapped_column(primary_key=True, default=uid)
     edition: Mapped[str] = mapped_column(index=True)
@@ -28,6 +32,8 @@ class Application(Base):
 
 
 class Receipt(Base):
+    """Хранит результат команды для безопасной обработки повторного запроса."""
+
     __tablename__ = "command_receipts"
     actor: Mapped[str] = mapped_column(primary_key=True)
     key: Mapped[str] = mapped_column(primary_key=True)
@@ -36,6 +42,8 @@ class Receipt(Base):
 
 
 class Outbox(Base):
+    """Хранит исходящее событие, порядок его отправки и состояние доставки."""
+
     __tablename__ = "outbox"
     __table_args__ = (UniqueConstraint("application", "sequence"),)
     id: Mapped[str] = mapped_column(primary_key=True)
@@ -49,12 +57,14 @@ class Outbox(Base):
 
 
 def load(s: Session, id: str, lock: bool = False) -> Application:
+    """Загружает заявку и при необходимости блокирует её строку до конца транзакции."""
     return required(
         s.get(Application, id, with_for_update=lock), "Заявка не найдена", 404
     )
 
 
 def snapshot(row: Application) -> Snapshot:
+    """Собирает состояние заявки и данные её записи в один словарь."""
     return Snapshot(
         **row.state,
         id=row.id,
@@ -65,6 +75,7 @@ def snapshot(row: Application) -> Snapshot:
 
 
 def to_state(a: Snapshot) -> State:
+    """Отделяет сохраняемое состояние заявки от метаданных строки БД."""
     return State(
         status=a["status"],
         draft=a["draft"],

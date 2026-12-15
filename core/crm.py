@@ -9,6 +9,7 @@ from .storage import Account, Edition, Inbox, Talk
 
 def consume(s: Session, event: Event) -> dict[str, bool]:
     # A short lock per edition also serializes publication with slot release.
+    """Проверяет порядок событий, применяет событие к докладу и фиксирует его обработку."""
     edition = s.get(Edition, event.editionId, with_for_update=True)
     edition = required(edition, "Нет такого выпуска", 404)
     previous = s.get(Inbox, event.eventId)

@@ -15,6 +15,7 @@ READY = "mail:ready"
 
 @lru_cache(maxsize=1)
 def client() -> Redis:
+    """Возвращает клиент Redis для текущего процесса."""
     return Redis.from_url(
         os.environ["REDIS_URL"],
         decode_responses=True,
@@ -26,6 +27,7 @@ def client() -> Redis:
 def enqueue_due() -> None:
     # Rebuild the first page every tick. NX bounds the queue even when the
     # consumer is down. A crash after pop cannot lose a committed letter.
+    """Добавляет в Redis идентификаторы писем, для которых наступил срок отправки."""
     with db() as session:
         due = session.execute(
             select(Letter.id, Letter.due)
@@ -39,6 +41,7 @@ def enqueue_due() -> None:
 
 
 def pull() -> str | None:
+    """Забирает из Redis одно задание или возвращает None по истечении времени ожидания."""
     result = client().bzpopmin(READY, timeout=2)
     if not result:
         return None

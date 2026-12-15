@@ -17,6 +17,8 @@ router = APIRouter(prefix="/core", tags=["Аккаунты и сессии"])
 
 
 class Login(Schema):
+    """Описывает учётные данные для входа в кабинет."""
+
     login: Annotated[str, StringConstraints(to_lower=True, min_length=1, max_length=40)]
     password: Annotated[
         str, StringConstraints(strip_whitespace=False, min_length=1, max_length=256)
@@ -24,6 +26,8 @@ class Login(Schema):
 
 
 class Registration(Login):
+    """Описывает данные нового спикера для выбранного выпуска."""
+
     name: str = Field(min_length=2, max_length=100)
     editionId: str
     login: Annotated[
@@ -36,6 +40,7 @@ class Registration(Login):
 
 @router.post("/register", status_code=201)
 def register(body: Registration) -> dict[str, str]:
+    """Регистрирует спикера и открывает первую сессию."""
     require(body.password.strip(), "Введите пароль", 422)
     try:
         with db.begin() as s:
@@ -59,12 +64,14 @@ def register(body: Registration) -> dict[str, str]:
 
 @router.post("/login")
 def login(body: Login) -> dict[str, str]:
+    """Выполняет вход и возвращает токен пользовательской сессии."""
     with db.begin() as s:
         return {"token": access.login(s, body.login, body.password)}
 
 
 @router.post("/logout")
 def logout(user: Actor, authorization: str = Depends(bearer)) -> dict[str, bool]:
+    """Завершает текущую пользовательскую сессию."""
     with db.begin() as s:
         session = s.get(Session, access.digest(authorization[7:]), with_for_update=True)
         if session:
@@ -74,6 +81,7 @@ def logout(user: Actor, authorization: str = Depends(bearer)) -> dict[str, bool]
 
 @router.get("/me")
 def me(user: Actor) -> Json:
+    """Возвращает профиль пользователя и доступные ему выпуски."""
     with db() as s:
         editions = s.scalars(
             select(Edition)

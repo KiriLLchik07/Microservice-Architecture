@@ -16,6 +16,7 @@ HEADERS = {"X-Service-Token": os.environ["SERVICE_TOKEN"]}
 
 
 def enqueue(s: Session, row: Application, a: Snapshot, kind: EventKind) -> None:
+    """Формирует интеграционное событие и добавляет его в outbox."""
     row.sequence += 1
     content = current(a)
     payload: Json = dict(owner=a["owner"], revisionId=a["current"])
@@ -48,12 +49,14 @@ def enqueue(s: Session, row: Application, a: Snapshot, kind: EventKind) -> None:
 
 
 def send(body: Json) -> httpx.Response:
+    """Отправляет событие в ядро по HTTP со служебным токеном."""
     return httpx.post(
         URL + "/internal/v1/selection-events", json=body, headers=HEADERS, timeout=2
     )
 
 
 def publish() -> None:
+    """Доставляет события по порядку в рамках заявки и планирует повторы при сбоях."""
     earlier = aliased(Outbox)
     blocked = exists().where(
         earlier.application == Outbox.application,
